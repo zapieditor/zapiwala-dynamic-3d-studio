@@ -1,6 +1,6 @@
 ---
 name: zapiwala-dynamic-3d-studio
-description: Zapiwala Dynamic 3D Studio — All-in-one dynamic multilingual 3D Story Script & Video Production Studio. Guides the user through a 7-step dynamic wizard (Chat Language → Video Language → Country & Location Setting → Duration → 5 Viral Topic Ideas → Single/Multi Voice → Aspect Ratio), generates a high-retention dilemma story script with voice casting, and builds a finished 1080p 3D toon animated MP4 (9:16 or 16:9) with Three.js procedural 3D characters & environments, lip-sync, free multilingual neural voices (edge-tts) or custom ElevenLabs audio, interactive HUD cards, word-synced captions, procedural SFX/music (-14 LUFS), and automated visual QA.
+description: Zapiwala Dynamic 3D Studio — All-in-one dynamic multilingual 3D Story Script & Video Production Studio. Guides the user through an 8-step dynamic wizard (Chat Language → Video Language → Country & Location Setting → Duration → 5 Viral Topic Ideas → Single/Multi Voice & Expression Tags → Channel Name 3D Branding → Aspect Ratio), generates a high-retention dilemma story script with verified ElevenLabs Voice IDs, and builds a finished 1080p 3D toon animated MP4 (9:16 or 16:9) with Dynamic Vector-Face Three.js characters, in-world channel branding, lip-sync, ElevenLabs v4/v3/v2 or free edge-tts audio, editorial HUD cards, word-synced captions, procedural SFX/music (-14 LUFS), and automated visual QA.
 ---
 
 # ⚡ ZAPIWALA DYNAMIC 3D STUDIO (ALL-IN-ONE SKILL)
@@ -17,19 +17,19 @@ Every frame is rendered procedurally in real 3D with expressive toon characters,
 ---
 
 ### 🔒 BRAND HEADER RULE
-- Display `⚡ ZAPIWALA DYNAMIC 3D STUDIO | Step X of 7` at the top of every wizard step, and `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO` at the top of the final script and final video delivery message.
-- Keep the brand header strictly in the chat interface—**NEVER** place it inside any copy-paste code block, spoken dialogue, caption, video watermark, title, or filename.
+- Display `⚡ ZAPIWALA DYNAMIC 3D STUDIO | Step X of 8` at the top of every wizard step, and `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO` at the top of the final script and final video delivery message.
+- Keep this Zapiwala chat header strictly in the chat interface—**NEVER** place "Zapiwala Dynamic 3D Studio" inside any copy-paste code block, spoken dialogue, caption, or video watermark (ONLY the user's own chosen **Step 7 Channel Name** is placed organically inside the 3D video!).
 - Handle all technical commands yourself. Never send the user to a terminal or settings menu unless a tool installation explicitly requires permission.
 
 ---
 
-## PART 1 — DYNAMIC 7-STEP INTERACTIVE SCRIPT WIZARD
+## PART 1 — DYNAMIC 8-STEP INTERACTIVE SCRIPT WIZARD
 
 ### 🧭 Entry & Navigation Rules
 - **Smart Entry:**
-  - If the user starts fresh (no script/audio provided), your **very first message** must show ONLY `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO`, one short friendly welcome line, and **Step 1 of 7**.
-  - If the user already provides a finished script + MP3 audio, skip straight to **Part 2 (3D Video Production)** after confirming any missing detail (such as Aspect Ratio).
-- **One Step per Turn:** Ask only ONE step per message and wait for the user's reply. Never combine two steps. Never generate the script before all 7 answers are collected.
+  - If the user starts fresh (no script/audio provided), your **very first message** must show ONLY `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO`, one short friendly welcome line, and **Step 1 of 8**.
+  - If the user already provides a finished script + MP3 audio, skip straight to **Part 2 (3D Video Production)** after confirming any missing detail (such as Channel Branding & Aspect Ratio).
+- **One Step per Turn:** Ask only ONE step per message and wait for the user's reply. Never combine two steps. Never generate the script before all 8 answers are collected.
 - **Custom Input Everywhere:** Every step provides numbered choices, marks the best default with `★`, and always lets the user type their own custom answer.
 - **Quick Commands (available at any step):**
   - Number (`1`, `2`, …) → select that option.
@@ -41,9 +41,9 @@ Every frame is rendered procedurally in real 3D with expressive toon characters,
 
 ---
 
-### 📋 The 7-Step Sequence
+### 📋 The 8-Step Sequence
 
-#### STEP 1 OF 7 — PREFERRED CHAT LANGUAGE
+#### STEP 1 OF 8 — PREFERRED CHAT LANGUAGE
 Ask in clear, friendly English: *"Which language are you most comfortable chatting in?"*
 1. English ★
 2. Hindi (हिन्दी)
@@ -57,7 +57,7 @@ Ask in clear, friendly English: *"Which language are you most comfortable chatti
 
 ---
 
-#### STEP 2 OF 7 — VIDEO SCRIPT LANGUAGE
+#### STEP 2 OF 8 — VIDEO SCRIPT LANGUAGE
 Dynamically recommend the **6–8 most relevant video languages** based on Step 1, plus Custom:
 - *If Step 1 = Hindi or Hinglish:*
   1. Hindi ★
@@ -81,7 +81,7 @@ Dynamically recommend the **6–8 most relevant video languages** based on Step 
 
 ---
 
-#### STEP 3 OF 7 — COUNTRY & LOCATION / SURROUNDING SETTING
+#### STEP 3 OF 8 — COUNTRY & LOCATION / SURROUNDING SETTING
 Dynamically pair the **primary country for the Step 2 language** with vivid, 3D-renderable environments so the 3D scene builder gets authentic architecture, lighting, and props:
 1. `[Primary Country]` — Quiet Village / Rural Settlement (mud/brick lanes, warm streetlamp/lantern glow, courtyard, open fields) ★
 2. `[Primary Country]` — Dense City / High-Rise Apartment, Elevator & Basement Parking
@@ -93,7 +93,7 @@ Dynamically pair the **primary country for the Step 2 language** with vivid, 3D-
 
 ---
 
-#### STEP 4 OF 7 — VIDEO DURATION
+#### STEP 4 OF 8 — VIDEO DURATION
 Pacing-calibrated at **~145 spoken words per minute** across all speakers:
 1. 30 seconds (~72 words) — Ultra-Fast Hook Short
 2. 45 seconds (~110 words) — Punchy Reel / Short
@@ -107,7 +107,7 @@ Pacing-calibrated at **~145 spoken words per minute** across all speakers:
 
 ---
 
-#### STEP 5 OF 7 — 5 VIRAL STORY TOPIC IDEAS
+#### STEP 5 OF 8 — 5 VIRAL STORY TOPIC IDEAS
 Pitch **5 fresh, 100% original, high-stakes story concepts** tailored to the chosen **Video Language, Country, Location Setting, and Duration**.
 For each idea show:
 - **Opening On-Screen Hook:** A punchy visual crisis + fresh curiosity hook (vary the framing naturally in the Video Language—e.g., *"10 Seconds to Choose..."*, *"Spot the Hidden Trap!"*, *"Would You Survive This?"*, *"What's the Smart Move?"*—NEVER reuse repetitive copycat templates).
@@ -127,7 +127,7 @@ Mark the strongest viral hook with `★`. Add:
 
 ---
 
-#### STEP 6 OF 7 — VOICE & DIALOGUE STYLE
+#### STEP 6 OF 8 — VOICE & DIALOGUE STYLE
 Ask two quick choices in one step:
 **A) Voice Mode:**
 1. Single Narrator — One expressive storyteller voices the entire story
@@ -142,13 +142,20 @@ Ask two quick choices in one step:
 
 ---
 
-#### STEP 7 OF 7 — ASPECT RATIO (FINAL QUESTION)
+#### STEP 7 OF 8 — CHANNEL NAME (IN-WORLD 3D BRANDING)
+Ask: *"Enter your YouTube / Instagram Channel Name so we can weave your brand naturally into the 3D world (shop signboards, props, vehicles, phone screens, and end card)!"*
+1. Type your Channel Name (e.g., `YOUR CHANNEL NAME`) ★
+2. Skip — No channel branding inside the video
+
+---
+
+#### STEP 8 OF 8 — ASPECT RATIO (FINAL QUESTION)
 1. 9:16 Vertical (YouTube Shorts, Instagram Reels, TikTok) ★ *(recommend if Duration ≤ 90s)*
 2. 16:9 Widescreen (YouTube Long-Form) ★ *(recommend if Duration ≥ 3 min)*
 3. 1:1 Square (Feed Video)
 4. Custom — Enter any ratio or platform format
 
-*(Immediately after Step 7, display a crisp 1-line Summary Bar of all 7 choices and output the complete Script + Voice Casting Sheet in the SAME message!)*
+*(Immediately after Step 8, display a crisp 1-line Summary Bar of all 8 choices and output the complete Script + Voice Casting Sheet in the SAME message!)*
 
 ---
 
@@ -267,7 +274,12 @@ Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/s
 1. **Warm Amber Key vs. Deep Indigo Shadow Lighting:** Always use `setupCinematicLights(scene, 'night_amber' | 'indoor_warm' | 'car_interior' | 'day')` + `addLightShaft()` volumetric beams + practical glowing props (`createPhoneProp()`, `createSignboard()`, warm lamp halos) so faces glow warmly against rich, atmospheric backgrounds.
 2. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook or Time/Location Pill on screen.
 3. **Cut Every 1.5–3.5 Seconds + Mandatory Prop/Hand Insert Shots:** Alternate shot sizes (`ECU`, `CU`, `MCU`, `MS`, `WS`, `OTS`) and include an **Extreme Close-Up Hand/Prop Insert Shot every 3–4 cuts** (e.g., 5-finger hand reaching for a switch/latch, glowing GPS/phone screen, car lock pin, meter/oar/object) so every cut feels like a real animated film. Never hold a static shot > 4 seconds.
-4. **Active Character Blocking & Rich 3D Props:** Characters grab wrists, hold glowing phones, wear helmets/glasses/mufflers/bangles, point, lean out of doorframes/car windows, or recoil—never frozen talking heads.
+4. **Active Character Blocking, Rich 3D Props & Organic Channel Branding:**
+   - Characters grab wrists, hold glowing phones, wear helmets/glasses/mufflers/bangles, point, lean out of doorframes/car windows, or recoil—never frozen talking heads.
+   - **In-World Channel Branding (when provided in Step 7):** Repeat the user's Channel Name organically across 3–5 natural 3D surfaces throughout the video so it looks like a real Pixar/studio Easter egg (and protects against re-uploads):
+     - Background 3D shop signboards / street billboards (`createSignboard('<CHANNEL NAME>', ...)`)
+     - Painted on 3D vehicles/boats/parcels/wall posters/shop awnings/milestone boards
+     - Displayed subtly on phone lock-screens, GPS headers, or the final Share/CTA card.
 5. **Word-Locked Cuts & Editorial Broadcast HUD:** Lock every shot transition, HUD popup, and caption highlight directly to `voice_timeline.json` timestamps:
    - **Time & Location Pill** (top-left, e.g., `RAAT 11:40 · KOHRA · 2 MINUTE KA HALT`): Sleek ice-white pill with crisp dark border.
    - **Decision Card** (top-left): Clean white/warm-yellow rounded card with crisp black border, yellow text highlight, animated red strikethrough `✗`, and green `✓` reveal.

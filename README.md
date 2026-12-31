@@ -3,14 +3,15 @@
 An original, all-in-one AI skill by **Zapiwala AI** that merges a **Dynamic 7-Step Multilingual Script Wizard** with a **Full Procedural 3D Toon Video Engine** (Three.js + Headless Chrome + Free Multilingual Neural `edge-tts` + `-14 LUFS` Procedural SFX/Music).
 
 ## ✨ What It Does (Works on BOTH Mobile & PC!)
-1. **Dynamic 7-Step Script Engine:**
+1. **Dynamic 8-Step Script Engine:**
    - **Step 1:** Preferred Chat Language (switches the entire chat dynamically)
    - **Step 2:** Video Language (dynamically suggested based on Step 1 + Custom)
    - **Step 3:** Country & Location / Surrounding Setting (Village, High-Rise City, Night Highway, Local Bazaar, Hill Station, or Custom)
    - **Step 4:** Video Duration (30s to 15 min + Custom)
    - **Step 5:** 5 Viral Story Topic Ideas (`more` for 5 new ideas or Custom)
-   - **Step 6:** Voice Setting (Single Narrator, Multi-Voice Cast, or Custom)
-   - **Step 7:** Aspect Ratio (`9:16`, `16:9`, `1:1`, or Custom)
+   - **Step 6:** Voice & Dialogue Style (Single/Multi Voice + Simple vs. ElevenLabs Expression Tags)
+   - **Step 7:** Channel Name Branding (weaves your channel name organically into 3D shop signs, props, vehicles, screens & end card!)
+   - **Step 8:** Aspect Ratio (`9:16`, `16:9`, `1:1`, or Custom)
 2. **Dual-Engine 3D Toon Video Studio with 5 Director Checkpoints (Auto-Detects Mobile vs. PC):**
    - **Checkpoint 1:** 7-Step Dynamic Script Setup
    - **Checkpoint 2:** Multi-Voice Audio Studio (Free multilingual neural `edge-tts` OR Pro ElevenLabs/custom MP3 alignment)
