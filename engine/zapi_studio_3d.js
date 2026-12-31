@@ -1,18 +1,27 @@
 /**
- * Zapiwala Dynamic 3D Studio — High-Craft Three.js 3D Toon Engine (100% Original, MIT)
- * Smooth high-poly sculpted toon characters (real 5-finger hands, canvas-textured expressive eyes,
- * layered hair, procedural fabric patterns, lip-sync), cinematic lighting, volumetric lamps,
- * and broadcast HUD/floating captions.
- *
- * Works with Three.js ES module (import * as THREE from 'three').
+ * Zapiwala Dynamic 3D Studio — Dynamic Vector-Face & Soft Painterly 3D Toon Engine (MIT)
+ * Seamless 1024x512 Canvas2D vector facial animation (curved eyes with lash wings, gaze,
+ * blinking, expressive brows, blush, bindi, mustache, and fluid vector lip-sync curves)
+ * mapped directly onto smooth 48x36 sculpted 3D heads with matte-painterly lighting,
+ * razor-thin silhouette outlines, and articulated 5-finger hands.
  */
+
+export const SKIN_PALETTES = {
+  india: ['#f2b98a', '#e9a574', '#dc9462', '#c88052', '#b06d44'],
+  south_asia: ['#f2b98a', '#e9a574', '#dc9462', '#c88052', '#b06d44'],
+  usa_uk: ['#f6cfb6', '#ebb896', '#d89b74', '#ab6e48', '#7d4b2d'],
+  middle_east: ['#eec098', '#e1a87d', '#ce9066', '#b77950'],
+  southeast_asia: ['#ecb88e', '#dda276', '#ca8d61', '#b4764d'],
+  latin_america: ['#f0c19a', '#e2a97e', '#cd9065', '#af7149'],
+  east_asia: ['#f7d4bc', '#eec2a2', '#e2ae8a', '#d39b75'],
+  africa: ['#9e643e', '#844f2e', '#6c3e22', '#562f18'],
+};
 
 export function makeCanvasTexture(w, h, drawFn, repeatX = 1, repeatY = 1) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const ctx = c.getContext('2d');
-  drawFn(ctx, w, h);
+  drawFn(c.getContext('2d'), w, h);
   const tex = new window.THREE.CanvasTexture(c);
   tex.colorSpace = window.THREE.SRGBColorSpace;
   tex.wrapS = window.THREE.RepeatWrapping;
@@ -34,22 +43,34 @@ export function makePatternTexture(type, baseHex, accentHex = '#facc15', repeat 
           for (let a = 0; a < 5; a++) {
             const ang = (a / 5) * Math.PI * 2;
             ctx.beginPath();
-            ctx.arc(x + ox + Math.cos(ang) * 10, y + Math.sin(ang) * 10, 6.5, 0, Math.PI * 2);
+            ctx.arc(x + ox + Math.cos(ang) * 10, y + Math.sin(ang) * 10, 6.2, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(x + ox, y, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x + ox, y, 4.2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = accentHex;
         }
       }
+    } else if (type === 'bandhani' || type === 'dupatta') {
+      ctx.fillStyle = accentHex;
+      for (let y = 16; y < h; y += 40) {
+        ctx.fillRect(0, y, w, 10);
+        for (let x = 20; x < w; x += 48) {
+          ctx.beginPath(); ctx.arc(x, y + 24, 5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
     } else if (type === 'tiles') {
-      ctx.strokeStyle = 'rgba(20,30,45,0.22)';
+      ctx.strokeStyle = 'rgba(18,24,38,0.24)';
       ctx.lineWidth = 4;
       for (let i = 0; i <= w; i += 64) {
         ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+      }
+    } else if (type === 'shutter') {
+      ctx.strokeStyle = 'rgba(10,14,24,0.35)';
+      ctx.lineWidth = 5;
+      for (let y = 8; y < h; y += 16) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
     } else if (type === 'wood') {
       ctx.strokeStyle = 'rgba(35,18,8,0.18)';
@@ -61,12 +82,12 @@ export function makePatternTexture(type, baseHex, accentHex = '#facc15', repeat 
         ctx.stroke();
       }
     } else if (type === 'hair') {
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
       ctx.lineWidth = 3;
       for (let x = 0; x < w; x += 8) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
-        ctx.quadraticCurveTo(x + 6, h * 0.5, x, h);
+        ctx.quadraticCurveTo(x + 5, h * 0.5, x, h);
         ctx.stroke();
       }
     }
@@ -74,14 +95,14 @@ export function makePatternTexture(type, baseHex, accentHex = '#facc15', repeat 
 }
 
 /**
- * Smooth high-craft stylized material (soft 3D shading + subtle sheen, NEVER flatShading!)
+ * Soft Matte-Painterly Toon Material (zero plastic glare, smooth 3D form!)
  */
 export function toonMat(color, opts = {}) {
   const THREE = window.THREE;
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(color),
-    roughness: opts.roughness ?? 0.58,
-    metalness: opts.metalness ?? 0.04,
+    roughness: opts.roughness ?? 0.78,
+    metalness: opts.metalness ?? 0.0,
     map: opts.map ?? null,
     emissive: opts.emissive ? new THREE.Color(opts.emissive) : new THREE.Color(0x000000),
     emissiveIntensity: opts.emissiveIntensity ?? 0.0,
@@ -91,9 +112,9 @@ export function toonMat(color, opts = {}) {
 }
 
 /**
- * Adds a crisp smooth inverted-hull ink outline around any mesh.
+ * Razor-Thin Silhouette Ink Outline (crisp animated-film linework, never chunky!)
  */
-export function withOutline(mesh, thickness = 0.018, inkHex = '#11101c') {
+export function withOutline(mesh, thickness = 0.011, inkHex = '#14101c') {
   const THREE = window.THREE;
   const outMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(inkHex),
@@ -107,118 +128,256 @@ export function withOutline(mesh, thickness = 0.018, inkHex = '#11101c') {
 }
 
 /**
- * Creates a smooth 3D articulated 5-finger hand (NO ball mittens!).
+ * Draws the seamless 1024x512 Vector Face Canvas (eyes, lash wings, gaze, blinks,
+ * brows, blush, tiny curved nose shadow, bindi, mustache, and fluid vector lip-sync).
+ */
+function drawVectorFace(ctx, w, h, spec, state) {
+  const skin = spec.skinHex;
+  const mood = state.mood ?? 'normal';
+  const mouthOpen = Math.max(0, Math.min(1, state.mouthOpen ?? 0));
+  const blink = state.blink ?? 0;
+  const gazeX = (state.gazeX ?? 0) * 10;
+  const gazeY = (state.gazeY ?? 0) * 7;
+  const isFem = Boolean(spec.female || spec.bindi || spec.earrings || spec.wear === 'saree' || spec.wear === 'kurti');
+
+  // 1. Base warm skin fill + subtle painterly blush on cheeks
+  ctx.fillStyle = skin;
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5;
+  const cy = h * 0.50;
+
+  // Soft warm rosy cheek blush
+  for (const sd of [-1, 1]) {
+    const bx = cx + sd * 62;
+    const by = cy + 28;
+    const g = ctx.createRadialGradient(bx, by, 4, bx, by, 32);
+    g.addColorStop(0, isFem ? 'rgba(225, 95, 85, 0.24)' : 'rgba(205, 90, 70, 0.14)');
+    g.addColorStop(1, 'rgba(225, 95, 85, 0.0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(bx, by, 32, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 2. Expressive Vector Eyes (curved almond/round sclera + lash wing + glossy brown iris)
+  for (const sd of [-1, 1]) {
+    const ex = cx + sd * 44;
+    const ey = cy - 6;
+    const rx = (mood === 'fear' || mood === 'shock') ? 27 : 25;
+    const ry = (mood === 'fear' || mood === 'shock') ? 29 : 25;
+
+    if (blink > 0.75) {
+      ctx.strokeStyle = '#18111c';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ex - rx * 0.85, ey + 2);
+      ctx.quadraticCurveTo(ex, ey + 10, ex + rx * 0.85, ey + 2);
+      ctx.stroke();
+    } else {
+      // White sclera
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clip iris inside eye
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx - 1, ry - 1, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      const ix = ex + gazeX;
+      const iy = ey + gazeY;
+      const irisR = (mood === 'fear' || mood === 'shock') ? 14.5 : 16.5;
+      const pupilR = (mood === 'fear' || mood === 'shock') ? 7.5 : 9.2;
+
+      // Iris gradient
+      const ig = ctx.createRadialGradient(ix, iy - 3, 2, ix, iy, irisR);
+      ig.addColorStop(0, spec.eyeColor ?? '#6d411c');
+      ig.addColorStop(1, '#261408');
+      ctx.fillStyle = ig;
+      ctx.beginPath(); ctx.arc(ix, iy, irisR, 0, Math.PI * 2); ctx.fill();
+
+      // Pupil
+      ctx.fillStyle = '#0e0a10';
+      ctx.beginPath(); ctx.arc(ix, iy, pupilR, 0, Math.PI * 2); ctx.fill();
+
+      // Dual glossy catchlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ix - irisR * 0.34, iy - irisR * 0.34, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ix + irisR * 0.28, iy + irisR * 0.26, 2.0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Thin crisp eye outline + expressive upper lash & subtle feminine wing
+      ctx.strokeStyle = '#18111c';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.lineWidth = isFem ? 5.2 : 3.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+
+      if (isFem) {
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(ex + sd * (rx - 2), ey - 6);
+        ctx.lineTo(ex + sd * (rx + 7), ey - 12);
+        ctx.stroke();
+      }
+    }
+
+    // 3. Curved Expressive Eyebrows
+    const by = ey - ry - (mood === 'fear' || mood === 'shock' ? 14 : 10);
+    const tilt = mood === 'angry' ? 9 : ((mood === 'fear' || mood === 'worry') ? -8 : -2);
+    ctx.strokeStyle = spec.hairColor ?? '#1e1410';
+    ctx.lineWidth = isFem ? 5.0 : 7.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ex - sd * 20, by + tilt * 0.6);
+    ctx.quadraticCurveTo(ex, by - 6, ex + sd * 22, by - tilt * 0.5);
+    ctx.stroke();
+  }
+
+  // 4. Optional Red Bindi
+  if (spec.bindi) {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 36, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 5. Delicate Painterly Tiny Button Nose (just a soft curved stroke & warm highlight — NO blocky cone!)
+  ctx.strokeStyle = 'rgba(72, 34, 18, 0.55)';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx, cy + 22, 8.5, Math.PI * 0.12, Math.PI * 0.78);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 240, 220, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(cx - 2, cy + 19, 4.5, 2.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 6. Optional Curved Mustache
+  if (spec.mustache) {
+    ctx.fillStyle = spec.hairColor ?? '#1e1410';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 36);
+    ctx.quadraticCurveTo(cx - 26, cy + 30, cx - 44, cy + 48);
+    ctx.quadraticCurveTo(cx - 18, cy + 46, cx, cy + 44);
+    ctx.quadraticCurveTo(cx + 18, cy + 46, cx + 44, cy + 48);
+    ctx.quadraticCurveTo(cx + 26, cy + 30, cx, cy + 36);
+    ctx.fill();
+  }
+
+  // 7. Fluid Vector Lip-Sync Mouth (smooth curved lips + soft white teeth arc + pink tongue!)
+  const my = cy + (spec.mustache ? 55 : 50);
+  const m = mouthOpen < 0.08 ? 0 : mouthOpen;
+  const open = Math.min(1.0, m * 0.95 + (mood === 'shock' ? 0.55 : (mood === 'laugh' ? 0.35 : 0)));
+  const mw = 23 - open * 3;
+  const mh = 3 + open * 17;
+  const lipHex = isFem ? '#c44642' : '#944338';
+
+  if (open < 0.08) {
+    // Clean expressive closed mouth curve (smile / worry / neutral)
+    const curve = (mood === 'happy' || mood === 'smirk') ? 7 : ((mood === 'fear' || mood === 'worry' || mood === 'angry') ? -6 : 2);
+    ctx.strokeStyle = lipHex;
+    ctx.lineWidth = isFem ? 5.2 : 4.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - mw * 0.85, my);
+    ctx.quadraticCurveTo(cx, my + curve, cx + mw * 0.85, my);
+    ctx.stroke();
+  } else {
+    // Smooth open speaking mouth with upper teeth & tongue clipped cleanly inside!
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - mw, my);
+    ctx.quadraticCurveTo(cx, my - mh * 0.72, cx + mw, my);
+    ctx.quadraticCurveTo(cx, my + mh * 1.15, cx - mw, my);
+    ctx.closePath();
+
+    ctx.fillStyle = '#47101b';
+    ctx.fill();
+    ctx.clip();
+
+    // Subtle upper teeth arc (never a floating rectangle!)
+    if (open > 0.22) {
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.ellipse(cx, my - mh * 0.45, mw * 0.78, Math.max(4, mh * 0.34), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Soft pink tongue at bottom
+    if (open > 0.38) {
+      ctx.fillStyle = '#d96b75';
+      ctx.beginPath();
+      ctx.ellipse(cx, my + mh * 0.78, mw * 0.62, mh * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Crisp smooth lip outline around mouth
+    ctx.strokeStyle = lipHex;
+    ctx.lineWidth = isFem ? 4.4 : 3.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - mw, my);
+    ctx.quadraticCurveTo(cx, my - mh * 0.72, cx + mw, my);
+    ctx.quadraticCurveTo(cx, my + mh * 1.15, cx - mw, my);
+    ctx.closePath();
+    ctx.stroke();
+  }
+}
+
+/**
+ * Articulated 5-Finger Hand with razor-thin outlines
  */
 function buildHand(skinMat, side = 1, pose = 'relax') {
   const THREE = window.THREE;
   const g = new THREE.Group();
 
-  // Smooth rounded palm
-  const palmGeo = new THREE.SphereGeometry(0.052, 20, 16);
-  palmGeo.scale(0.95, 1.05, 0.52);
-  const palm = withOutline(new THREE.Mesh(palmGeo, skinMat), 0.06);
-  g.add(palm);
+  const palmGeo = new THREE.SphereGeometry(0.050, 20, 16);
+  palmGeo.scale(0.95, 1.05, 0.50);
+  g.add(withOutline(new THREE.Mesh(palmGeo, skinMat), 0.035));
 
-  // 4 Fingers (index, middle, ring, pinky)
-  const fingerLens = [0.062, 0.068, 0.062, 0.050];
-  const fingerXs = [-0.032, -0.011, 0.011, 0.031];
+  const lens = [0.060, 0.066, 0.060, 0.048];
+  const xs = [-0.030, -0.010, 0.010, 0.029];
   const curlMap = {
     relax: [0.35, 0.42, 0.48, 0.55],
     open: [0.08, 0.06, 0.08, 0.12],
     point: [0.05, 1.25, 1.35, 1.40],
     fist: [1.35, 1.40, 1.45, 1.45],
-    grab: [0.75, 0.80, 0.85, 0.90],
+    grab: [0.80, 0.86, 0.90, 0.95],
   };
   const curls = curlMap[pose] || curlMap.relax;
 
   for (let i = 0; i < 4; i++) {
     const fRoot = new THREE.Group();
-    fRoot.position.set(fingerXs[i] * side, -0.044, 0.0);
+    fRoot.position.set(xs[i] * side, -0.042, 0.0);
     fRoot.rotation.x = curls[i];
-    const fGeo = new THREE.CapsuleGeometry(0.0105, fingerLens[i], 8, 12);
-    const fMesh = withOutline(new THREE.Mesh(fGeo, skinMat), 0.09);
-    fMesh.position.y = -fingerLens[i] * 0.55;
+    const fMesh = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.010, lens[i], 8, 12), skinMat), 0.045);
+    fMesh.position.y = -lens[i] * 0.55;
     fRoot.add(fMesh);
     g.add(fRoot);
   }
 
-  // Articulated Thumb
   const thumb = new THREE.Group();
-  thumb.position.set(-0.046 * side, -0.008, 0.018);
-  thumb.rotation.z = -0.65 * side;
+  thumb.position.set(-0.044 * side, -0.008, 0.016);
+  thumb.rotation.z = -0.62 * side;
   thumb.rotation.x = pose === 'fist' ? 0.9 : 0.35;
-  const tGeo = new THREE.CapsuleGeometry(0.012, 0.048, 8, 12);
-  const tMesh = withOutline(new THREE.Mesh(tGeo, skinMat), 0.09);
-  tMesh.position.y = -0.026;
+  const tMesh = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.0115, 0.046, 8, 12), skinMat), 0.045);
+  tMesh.position.y = -0.025;
   thumb.add(tMesh);
   g.add(thumb);
-
   return g;
 }
 
 /**
- * Generates an expressive high-res Canvas eye texture (iris, pupil, dual catchlights, eyelids).
- */
-function makeEyeTexture(irisHex = '#5c3818', mood = 'normal', blink = false) {
-  return makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, w, h);
-
-    if (blink) {
-      ctx.fillStyle = '#d99a6c';
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#18121c';
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.moveTo(24, h * 0.55);
-      ctx.quadraticCurveTo(w * 0.5, h * 0.68, w - 24, h * 0.55);
-      ctx.stroke();
-      return;
-    }
-
-    const cx = w * 0.5, cy = h * 0.52;
-    const irisR = (mood === 'fear' || mood === 'shock') ? 54 : 68;
-    const pupilR = (mood === 'fear' || mood === 'shock') ? 26 : 36;
-
-    // Outer iris ring
-    ctx.fillStyle = '#1a110b';
-    ctx.beginPath(); ctx.arc(cx, cy, irisR + 5, 0, Math.PI * 2); ctx.fill();
-    // Colored iris
-    const grad = ctx.createRadialGradient(cx, cy - 10, 12, cx, cy, irisR);
-    grad.addColorStop(0, irisHex);
-    grad.addColorStop(1, '#2c190c');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(cx, cy, irisR, 0, Math.PI * 2); ctx.fill();
-    // Pupil
-    ctx.fillStyle = '#0e0b10';
-    ctx.beginPath(); ctx.arc(cx, cy, pupilR, 0, Math.PI * 2); ctx.fill();
-    // Dual glossy catchlights
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(cx - irisR * 0.36, cy - irisR * 0.34, irisR * 0.22, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + irisR * 0.26, cy + irisR * 0.24, irisR * 0.10, 0, Math.PI * 2); ctx.fill();
-
-    // Thick expressive upper lash border
-    ctx.strokeStyle = '#140f18';
-    ctx.lineWidth = 18;
-    ctx.beginPath();
-    ctx.arc(cx, cy, w * 0.45, Math.PI * 1.05, Math.PI * 1.95);
-    ctx.stroke();
-  }, 1, 1);
-}
-
-export const SKIN_PALETTES = {
-  india: ['#f0be96', '#e6ad82', '#d89a6e', '#c68458', '#b07046'],
-  south_asia: ['#f0be96', '#e6ad82', '#d89a6e', '#c68458', '#b07046'],
-  usa_uk: ['#f5cfb8', '#eab896', '#d69972', '#a86b44', '#7a492a'],
-  middle_east: ['#ecc09a', '#dfa87e', '#cc9066', '#b5784f'],
-  southeast_asia: ['#eab88f', '#dba276', '#c88c60', '#b2754c'],
-  latin_america: ['#efc19b', '#e0a97f', '#cb8f64', '#ad7048'],
-  east_asia: ['#f6d4bc', '#edc2a2', '#e1ae8a', '#d29b75'],
-  africa: ['#9c623c', '#824d2c', '#6a3c20', '#542d16'],
-};
-
-/**
- * High-Craft Procedural 3D Toon Character Builder
+ * High-Craft Procedural 3D Toon Character with Seamless Dynamic Vector Face
  */
 export function createZapiCharacter(spec = {}) {
   const THREE = window.THREE;
@@ -227,343 +386,251 @@ export function createZapiCharacter(spec = {}) {
   root.scale.setScalar(scaleH);
 
   const regionPalette = SKIN_PALETTES[spec.region ?? 'india'] || SKIN_PALETTES.india;
-  const defaultSkin = regionPalette[spec.skinIndex ?? 1] || regionPalette[0];
-  const skinMat = toonMat(spec.skin ?? defaultSkin, { roughness: 0.40, metalness: 0.02 });
-  const hairTex = makePatternTexture('hair', spec.hairColor ?? '#241712', '#3a241b', 2);
-  const hairMat = toonMat(spec.hairColor ?? '#241712', { map: hairTex, roughness: 0.65 });
-  const topTex = spec.pattern ? makePatternTexture(spec.pattern, spec.c1 ?? '#1d74d8', spec.c3 ?? '#facc15', 3) : null;
-  const topMat = toonMat(spec.c1 ?? '#1d74d8', { map: topTex, roughness: 0.60 });
-  const trimMat = toonMat(spec.c3 ?? '#f1f5f9', { roughness: 0.55 });
-  const lowMat = toonMat(spec.c2 ?? '#1e3a8a', { roughness: 0.68 });
-  const shoeMat = toonMat(spec.shoeColor ?? '#1e202b', { roughness: 0.50 });
+  const skinHex = spec.skin ?? regionPalette[spec.skinIndex ?? 1] ?? regionPalette[0];
+  spec = { ...spec, skinHex };
 
-  // --- LEGS & SHOES ---
-  const legs = {};
-  for (const [k, sd] of [['L', -1], ['R', 1]]) {
+  const skinMat = toonMat(skinHex, { roughness: 0.78, metalness: 0.0 });
+  const hairTex = makePatternTexture('hair', spec.hairColor ?? '#241712', '#3a241b', 2);
+  const hairMat = toonMat(spec.hairColor ?? '#241712', { map: hairTex, roughness: 0.75 });
+  const topTex = spec.pattern ? makePatternTexture(spec.pattern, spec.c1 ?? '#1d74d8', spec.c3 ?? '#facc15', 3) : null;
+  const topMat = toonMat(spec.c1 ?? '#1d74d8', { map: topTex, roughness: 0.74 });
+  const trimMat = toonMat(spec.c3 ?? '#f1f5f9', { roughness: 0.72 });
+  const lowMat = toonMat(spec.c2 ?? '#1e3a8a', { roughness: 0.78 });
+  const shoeMat = toonMat(spec.shoeColor ?? '#1e202b', { roughness: 0.65 });
+
+  // --- LEGS ---
+  for (const sd of [-1, 1]) {
     const legPivot = new THREE.Group();
     legPivot.position.set(sd * 0.115, 0.78, 0);
-    const thigh = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.56, 12, 20), lowMat), 0.035);
+    const thigh = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.070, 0.56, 12, 20), lowMat), 0.014);
     thigh.position.y = -0.34;
     legPivot.add(thigh);
-    const shoeGeo = new THREE.SphereGeometry(0.082, 20, 16);
+    const shoeGeo = new THREE.SphereGeometry(0.080, 20, 16);
     shoeGeo.scale(0.95, 0.58, 1.48);
-    const shoe = withOutline(new THREE.Mesh(shoeGeo, shoeMat), 0.04);
+    const shoe = withOutline(new THREE.Mesh(shoeGeo, shoeMat), 0.018);
     shoe.position.set(0, -0.71, 0.045);
     legPivot.add(shoe);
     root.add(legPivot);
-    legs[k] = legPivot;
   }
 
-  // --- SCULPTED TORSO (LatheGeometry = smooth organic curves, ZERO boxy blocks!) ---
-  const torsoPts = spec.wear === 'saree' || spec.wear === 'kurti'
-    ? [new THREE.Vector2(0.0, 0.0), new THREE.Vector2(0.24, 0.02), new THREE.Vector2(0.21, 0.25), new THREE.Vector2(0.17, 0.44), new THREE.Vector2(0.22, 0.58), new THREE.Vector2(0.12, 0.63)]
-    : [new THREE.Vector2(0.0, 0.0), new THREE.Vector2(0.20, 0.02), new THREE.Vector2(0.21, 0.30), new THREE.Vector2(0.235, 0.54), new THREE.Vector2(0.14, 0.63)];
+  // --- SCULPTED TORSO ---
+  const torsoPts = (spec.wear === 'saree' || spec.wear === 'kurti')
+    ? [new THREE.Vector2(0, 0), new THREE.Vector2(0.23, 0.02), new THREE.Vector2(0.20, 0.25), new THREE.Vector2(0.165, 0.44), new THREE.Vector2(0.215, 0.58), new THREE.Vector2(0.115, 0.63)]
+    : [new THREE.Vector2(0, 0), new THREE.Vector2(0.195, 0.02), new THREE.Vector2(0.205, 0.30), new THREE.Vector2(0.23, 0.54), new THREE.Vector2(0.135, 0.63)];
   const torsoGeo = new THREE.LatheGeometry(torsoPts, 32);
   torsoGeo.scale(1.0, 1.0, 0.70);
-  const torso = withOutline(new THREE.Mesh(torsoGeo, topMat), 0.024);
+  const torso = withOutline(new THREE.Mesh(torsoGeo, topMat), 0.012);
   torso.position.y = 0.72;
   root.add(torso);
 
-  // Outfit Details: Hoodie collar & stripe / Saree drape / Kurta placket
   if (spec.wear === 'hoodie') {
-    const collar = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.042, 14, 28), topMat), 0.04);
+    const collar = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.040, 14, 28), topMat), 0.018);
     collar.rotation.x = Math.PI * 0.5;
-    collar.position.set(0, 1.33, 0.0);
+    collar.position.set(0, 1.33, 0);
     root.add(collar);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.48, 0.04), trimMat);
-    stripe.position.set(0, 1.03, 0.145);
-    root.add(stripe);
-  } else if (spec.wear === 'saree') {
-    const skirtTex = makePatternTexture('floral', spec.c2 ?? '#be123c', spec.c3 ?? '#facc15', 3);
-    const skirtMat = toonMat(spec.c2 ?? '#be123c', { map: skirtTex, roughness: 0.62 });
-    const skirt = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.25, 0.72, 32), skirtMat), 0.022);
-    skirt.scale.set(1.0, 1.0, 0.76);
-    skirt.position.y = 0.44;
-    root.add(skirt);
-    const pallu = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.44, 10, 18), skirtMat), 0.035);
-    pallu.scale.set(1.0, 1.0, 0.38);
-    pallu.position.set(0.0, 1.01, 0.135);
-    pallu.rotation.z = 0.55;
+  } else if (spec.wear === 'saree' || spec.wear === 'kurti') {
+    const sashTex = makePatternTexture('dupatta', spec.c3 ?? '#f5d0a9', spec.c2 ?? '#991b1b', 3);
+    const sashMat = toonMat(spec.c3 ?? '#f5d0a9', { map: sashTex, roughness: 0.75 });
+    const pallu = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.03), sashMat), 0.018);
+    pallu.position.set(0.02, 1.03, 0.142);
+    pallu.rotation.z = -0.45;
     root.add(pallu);
-  } else if (spec.wear === 'kurti' || spec.wear === 'kurta') {
-    const placket = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.28, 0.03), trimMat);
-    placket.position.set(0, 1.18, 0.148);
-    root.add(placket);
   }
 
-  // --- NECK & HIGH-POLY SCULPTED HEAD ---
+  // --- NECK & SEAMLESS VECTOR-FACE HEAD ---
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 1.56, 0);
-  const neck = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.18, 24), skinMat), 0.04);
+  const neck = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.078, 0.18, 24), skinMat), 0.016);
   neck.position.set(0, -0.18, 0);
   headGroup.add(neck);
 
-  // Smooth sculpted head sphere (48x36 = ZERO visible polygons!)
-  const headGeo = new THREE.SphereGeometry(0.225, 48, 36);
-  const posAttr = headGeo.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
-    // Subtle chin taper + friendly cheek fullness
-    const jawTaper = vy < 0 ? (1.0 - 0.14 * Math.min(1, -vy / 0.22)) : 1.0;
-    posAttr.setXYZ(i, vx * 0.98 * jawTaper, vy * 1.05, vz * 0.97 * jawTaper);
+  // Dynamic 1024x512 Vector Face Canvas Texture
+  const faceCanvas = document.createElement('canvas');
+  faceCanvas.width = 1024;
+  faceCanvas.height = 512;
+  const faceCtx = faceCanvas.getContext('2d');
+  drawVectorFace(faceCtx, 1024, 512, spec, { mood: 'normal', mouthOpen: 0, blink: 0 });
+  const faceTex = new THREE.CanvasTexture(faceCanvas);
+  faceTex.colorSpace = THREE.SRGBColorSpace;
+  faceTex.anisotropy = 4;
+
+  const headMat = toonMat('#ffffff', { map: faceTex, roughness: 0.78, metalness: 0.0 });
+  // phiStart = -PI/2 puts UV u=0.50 DEAD CENTER FRONT (+Z) and seam cleanly at back (-Z)!
+  const headGeo = new THREE.SphereGeometry(0.222, 48, 36, -Math.PI * 0.5, Math.PI * 2);
+  const pa = headGeo.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i);
+    const jt = vy < 0 ? (1.0 - 0.15 * Math.min(1, -vy / 0.22)) : 1.0;
+    pa.setXYZ(i, vx * 0.96 * jt, vy * 1.04, vz * 0.96 * jt);
   }
   headGeo.computeVertexNormals();
-  const headMesh = withOutline(new THREE.Mesh(headGeo, skinMat), 0.015);
+  const headMesh = withOutline(new THREE.Mesh(headGeo, headMat), 0.010);
   headGroup.add(headMesh);
 
   // Ears (+ optional gold earrings)
   for (const sd of [-1, 1]) {
-    const earGeo = new THREE.SphereGeometry(0.042, 20, 16);
-    earGeo.scale(0.55, 1.15, 0.72);
-    const ear = withOutline(new THREE.Mesh(earGeo, skinMat), 0.04);
-    ear.position.set(sd * 0.215, -0.01, -0.015);
+    const earGeo = new THREE.SphereGeometry(0.038, 18, 14);
+    earGeo.scale(0.50, 1.10, 0.70);
+    const ear = withOutline(new THREE.Mesh(earGeo, skinMat), 0.025);
+    ear.position.set(sd * 0.210, -0.012, -0.015);
     headGroup.add(ear);
     if (spec.earrings) {
-      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), toonMat('#facc15', { metalness: 0.6, roughness: 0.25 }));
-      stud.position.set(sd * 0.225, -0.052, 0.0);
+      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 10), toonMat('#facc15', { metalness: 0.4, roughness: 0.3 }));
+      stud.position.set(sd * 0.220, -0.050, 0);
       headGroup.add(stud);
     }
   }
 
-  // Soft Rounded Sculpted Nose (smooth organic button/bridge — NEVER a pointy cone!)
-  const noseGeo = new THREE.CapsuleGeometry(0.020, 0.026, 12, 18);
-  const nose = withOutline(new THREE.Mesh(noseGeo, skinMat), 0.045);
-  nose.rotation.x = 0.28;
-  nose.position.set(0, -0.022, 0.216);
-  headGroup.add(nose);
-
-  // Optional Mustache (for Father / Uncle / Guard characters)
-  if (spec.mustache) {
-    const stacheGrp = new THREE.Group();
-    stacheGrp.position.set(0, -0.068, 0.208);
-    for (const sd of [-1, 1]) {
-      const half = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.058, 8, 14), hairMat), 0.04);
-      half.rotation.z = Math.PI * 0.5 - sd * 0.28;
-      half.position.set(sd * 0.036, 0, 0);
-      stacheGrp.add(half);
-    }
-    headGroup.add(stacheGrp);
-  }
-
-  // Optional Scooter/Bike Helmet with Visor (sits cleanly ABOVE eyebrows!)
+  // Hair (or Helmet)
   if (spec.helmet) {
-    const helmMat = toonMat(typeof spec.helmet === 'string' ? spec.helmet : '#ef4444', { roughness: 0.25, metalness: 0.12 });
-    const shell = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.256, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.50), helmMat), 0.016);
-    shell.position.set(0, 0.068, -0.024);
+    const helmColor = typeof spec.helmet === 'string' ? spec.helmet : '#ef4444';
+    const helmMat = toonMat(helmColor, { roughness: 0.32, metalness: 0.08 });
+    const shell = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.252, 40, 30, 0, Math.PI * 2, 0, Math.PI * 0.52), helmMat), 0.012);
+    shell.position.set(0, 0.058, -0.022);
     shell.rotation.x = -0.34;
     headGroup.add(shell);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.16, 0.30), toonMat('#fef08a', { roughness: 0.3 }));
-    stripe.position.set(0, 0.245, -0.03);
+
+    const stripe = new THREE.Mesh(new THREE.SphereGeometry(0.255, 24, 20, -0.14, 0.28, 0, Math.PI * 0.52), toonMat('#fef08a', { roughness: 0.38 }));
+    stripe.position.copy(shell.position);
+    stripe.rotation.set(-0.34, Math.PI * 0.5, 0);
     headGroup.add(stripe);
-    const visor = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.032, 0.07), toonMat('#1f2937', { roughness: 0.2 })), 0.03);
-    visor.position.set(0, 0.158, 0.205);
+
+    const visor = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.032, 0.075), toonMat('#27272a', { roughness: 0.28 })), 0.02);
+    visor.position.set(0, 0.148, 0.206);
     headGroup.add(visor);
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.011, 10, 28, Math.PI), toonMat('#18181b'));
+
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.202, 0.010, 10, 28, Math.PI), toonMat('#18181b'));
     strap.rotation.z = Math.PI;
-    strap.position.set(0, -0.02, 0.01);
+    strap.position.set(0, -0.028, 0.01);
     headGroup.add(strap);
-  }
-
-  // Expressive Eyes + Brows + Optional Glasses + Bindi
-  const eyeTexNormal = makeEyeTexture(spec.eyeColor ?? '#5c3818', spec.mood ?? 'normal', false);
-  const eyeMat = new THREE.MeshBasicMaterial({ map: eyeTexNormal });
-  const eyes = [];
-  const brows = [];
-  for (const sd of [-1, 1]) {
-    // Front-facing curved eye dome so Canvas UV (0.5, 0.5) points dead-center along +Z!
-    const eyeGeo = new THREE.CircleGeometry(0.052, 32);
-    const eye = new THREE.Mesh(eyeGeo, eyeMat);
-    eye.position.set(sd * 0.076, 0.026, 0.214);
-    eye.rotation.y = sd * 0.24;
-    headGroup.add(eye);
-    // Crisp dark eye outline ring
-    const eyeRim = new THREE.Mesh(new THREE.RingGeometry(0.050, 0.057, 32), new THREE.MeshBasicMaterial({ color: 0x140f18, side: THREE.DoubleSide }));
-    eyeRim.position.set(sd * 0.076, 0.026, 0.215);
-    eyeRim.rotation.y = sd * 0.24;
-    headGroup.add(eyeRim);
-    eyes.push(eye);
-
-    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.058, 8, 12), hairMat);
-    brow.rotation.z = Math.PI * 0.5 + sd * 0.10;
-    brow.position.set(sd * 0.076, 0.102, 0.205);
-    headGroup.add(brow);
-    brows.push(brow);
-
-    if (spec.glasses) {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.008, 12, 28), toonMat('#18181b', { roughness: 0.3 }));
-      rim.position.set(sd * 0.080, 0.028, 0.228);
-      headGroup.add(rim);
-    }
-  }
-  if (spec.glasses) {
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.009, 0.009), toonMat('#18181b'));
-    bridge.position.set(0, 0.036, 0.228);
-    headGroup.add(bridge);
-  }
-  if (spec.bindi) {
-    const bindi = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 12), toonMat('#dc2626', { roughness: 0.3 }));
-    bindi.scale.set(1, 1, 0.4);
-    bindi.position.set(0, 0.095, 0.218);
-    headGroup.add(bindi);
-  }
-
-  // Expressive Unified Lip-Sync Mouth (animated lips + inner cavity + upper teeth + tongue)
-  const mouthGroup = new THREE.Group();
-  mouthGroup.position.set(0, -0.105, 0.204);
-  const lipColor = spec.lipColor ?? (spec.bindi || spec.earrings ? '#c44b45' : '#994b3c');
-  const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0085, 12, 24), toonMat(lipColor, { roughness: 0.42 }));
-  lipRing.scale.set(1.15, 0.20, 0.45);
-  mouthGroup.add(lipRing);
-  const mouthInner = new THREE.Mesh(new THREE.SphereGeometry(0.031, 20, 16), toonMat('#380b14', { roughness: 0.85 }));
-  mouthInner.scale.set(1.08, 0.14, 0.28);
-  mouthInner.position.z = -0.002;
-  mouthGroup.add(mouthInner);
-  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.010, 0.008), toonMat('#f8fafc', { roughness: 0.25 }));
-  teeth.position.set(0, 0.014, 0.006);
-  teeth.visible = false;
-  mouthGroup.add(teeth);
-  const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), toonMat('#d96b75', { roughness: 0.5 }));
-  tongue.scale.set(1.1, 0.45, 0.4);
-  tongue.position.set(0, -0.015, 0.004);
-  tongue.visible = false;
-  mouthGroup.add(tongue);
-  headGroup.add(mouthGroup);
-
-  // Layered Volumetric Hair (clean hairline ABOVE forehead & eyebrows!)
-  const hairGroup = new THREE.Group();
-  const hStyle = spec.hairStyle ?? 'curly';
-  if (hStyle !== 'bald') {
-    const dome = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.236, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat), 0.018);
-    dome.position.set(0, 0.032, -0.028);
+  } else if (spec.hairStyle !== 'bald') {
+    const dome = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.232, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.47), hairMat), 0.011);
+    dome.position.set(0, 0.035, -0.026);
     dome.rotation.x = -0.36;
-    hairGroup.add(dome);
-  }
-  if (hStyle === 'curly') {
-    const puffs = [[-0.17,0.14,0.03,0.082],[-0.08,0.21,0.05,0.086],[0.04,0.22,0.06,0.088],[0.15,0.16,0.03,0.082],[-0.21,0.06,-0.04,0.076],[0.21,0.06,-0.04,0.076],[0,0.17,-0.14,0.098]];
-    for (const [px, py, pz, pr] of puffs) {
-      const p = withOutline(new THREE.Mesh(new THREE.SphereGeometry(pr, 20, 16), hairMat), 0.03);
-      p.position.set(px, py, pz);
-      hairGroup.add(p);
-    }
-  } else if (hStyle === 'bun') {
-    const bun = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.095, 24, 18), hairMat), 0.035);
-    bun.position.set(0, 0.02, -0.255);
-    hairGroup.add(bun);
-  } else if (hStyle === 'braid') {
-    for (let i = 0; i < 4; i++) {
-      const seg = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.058 - i * 0.008, 18, 14), hairMat), 0.04);
-      seg.position.set(0.08, -0.06 - i * 0.085, -0.19);
-      hairGroup.add(seg);
+    headGroup.add(dome);
+    if (spec.hairStyle === 'bun') {
+      const bun = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.090, 24, 18), hairMat), 0.018);
+      bun.position.set(0, 0.01, -0.248);
+      headGroup.add(bun);
+    } else if (spec.hairStyle === 'curly') {
+      const puffs = [[-0.16,0.14,0.02,0.076],[-0.07,0.20,0.04,0.080],[0.04,0.21,0.05,0.082],[0.15,0.15,0.02,0.076],[-0.20,0.06,-0.04,0.070],[0.20,0.06,-0.04,0.070]];
+      for (const [px, py, pz, pr] of puffs) {
+        const p = withOutline(new THREE.Mesh(new THREE.SphereGeometry(pr, 20, 16), hairMat), 0.018);
+        p.position.set(px, py, pz);
+        headGroup.add(p);
+      }
     }
   }
-  headGroup.add(hairGroup);
+
+  // Soft Warm Backlight Halo behind Head (signature dreamy glow!)
+  if (spec.halo !== false) {
+    const haloTex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
+      g.addColorStop(0, 'rgba(255, 195, 130, 0.32)');
+      g.addColorStop(1, 'rgba(255, 195, 130, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false }));
+    halo.scale.set(0.85, 0.85, 1);
+    halo.position.set(0, 0.04, -0.18);
+    headGroup.add(halo);
+  }
   root.add(headGroup);
 
   // --- ARTICULATED ARMS WITH 5-FINGER HANDS ---
   const arms = {};
   for (const [k, sd] of [['L', -1], ['R', 1]]) {
     const sh = new THREE.Group();
-    sh.position.set(sd * 0.235, 1.28, 0);
-    const upper = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.054, 0.22, 12, 18), topMat), 0.04);
+    sh.position.set(sd * 0.225, 1.28, 0);
+    const upper = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.22, 12, 18), topMat), 0.016);
     upper.position.y = -0.13;
     sh.add(upper);
 
     const elbow = new THREE.Group();
-    elbow.position.y = -0.26;
+    elbow.position.y = -0.255;
     const foreMat = (spec.wear === 'saree') ? skinMat : topMat;
-    const fore = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.20, 12, 18), foreMat), 0.045);
+    const fore = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.20, 12, 18), foreMat), 0.018);
     fore.position.y = -0.12;
     elbow.add(fore);
 
     if (spec.bangles) {
       for (let b = 0; b < 3; b++) {
-        const bg = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.007, 10, 20), toonMat(b % 2 ? '#facc15' : '#dc2626'));
+        const bg = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.0065, 10, 20), toonMat(b % 2 ? '#facc15' : '#dc2626'));
         bg.rotation.x = Math.PI * 0.5;
-        bg.position.y = -0.20 + b * 0.016;
+        bg.position.y = -0.19 + b * 0.015;
         elbow.add(bg);
       }
     }
 
     const hand = buildHand(skinMat, sd, spec.handPose ?? 'relax');
-    hand.position.y = -0.255;
+    hand.position.y = -0.248;
     elbow.add(hand);
     sh.add(elbow);
     root.add(sh);
     arms[k] = { shoulder: sh, elbow, hand };
   }
 
-  // Controller API for animation & lip-sync
+  // Controller API: updates pose + redraws seamless Dynamic Vector Face Texture!
   root.userData.setPose = (t, opts = {}) => {
     const mood = opts.mood ?? 'normal';
     const act = opts.act ?? 'idle';
     const mouthOpen = opts.mouthOpen ?? 0;
+    const blink = opts.blink ?? ((t % 3.9) > 3.78 ? 1 : 0);
 
-    // Breathing
-    root.position.y = (opts.y ?? 0) + Math.sin(t * 2.8) * 0.008;
-    // Unified viseme lip-sync (lips + cavity move together cleanly; closed mouth when silent)
-    const m = mouthOpen < 0.08 ? 0 : Math.min(1.0, mouthOpen);
-    const open = Math.min(1.05, m * 0.92 + (mood === 'shock' ? 0.55 : 0));
-    const wScale = 1.18 - open * 0.26;
-    const hScale = 0.14 + open * 0.88;
-    lipRing.scale.set(wScale, Math.max(0.16, hScale), 0.45);
-    mouthInner.scale.set(wScale * 0.94, Math.max(0.08, hScale * 0.90), 0.28);
-    mouthInner.visible = open > 0.06;
-    teeth.visible = open > 0.28;
-    teeth.position.y = 0.008 + open * 0.014;
-    tongue.visible = open > 0.42;
-    tongue.position.y = -0.008 - open * 0.012;
-
-    // Eyebrows by mood
-    brows.forEach((br, idx) => {
-      const sd = idx === 0 ? -1 : 1;
-      br.rotation.z = Math.PI * 0.5 + (mood === 'angry' ? -0.32 * sd : (mood === 'fear' || mood === 'worry' ? 0.28 * sd : 0.08 * sd));
-      br.position.y = (mood === 'fear' || mood === 'shock') ? 0.118 : 0.102;
+    drawVectorFace(faceCtx, 1024, 512, spec, {
+      mood,
+      mouthOpen,
+      blink,
+      gazeX: opts.gazeX ?? 0,
+      gazeY: opts.gazeY ?? 0,
     });
+    faceTex.needsUpdate = true;
 
-    // Expressive arm poses
-    if (act === 'reach') {
-      arms.R.shoulder.rotation.set(-1.35, 0, 0.12);
-      arms.R.elbow.rotation.set(-0.25, 0, 0);
-      arms.L.shoulder.rotation.set(0.15, 0, -0.22);
+    root.position.y = (opts.y ?? 0) + Math.sin(t * 2.8) * 0.006;
+
+    if (act === 'point_left') {
+      arms.L.shoulder.rotation.set(-0.35, 0.2, -1.25);
+      arms.L.elbow.rotation.set(-0.2, 0, 0);
+      arms.R.shoulder.rotation.set(-0.55, -0.2, 0.25);
+      arms.R.elbow.rotation.set(-0.6, 0, 0);
+    } else if (act === 'ride') {
+      arms.L.shoulder.rotation.set(-0.85, 0.12, -0.18);
+      arms.L.elbow.rotation.set(-0.45, 0, 0);
+      arms.R.shoulder.rotation.set(-0.85, -0.12, 0.18);
+      arms.R.elbow.rotation.set(-0.45, 0, 0);
     } else if (act === 'panic') {
-      arms.L.shoulder.rotation.set(-2.35, 0, -0.45);
-      arms.L.elbow.rotation.set(-1.1, 0, 0);
-      arms.R.shoulder.rotation.set(-2.35, 0, 0.45);
-      arms.R.elbow.rotation.set(-1.1, 0, 0);
+      arms.L.shoulder.rotation.set(-2.3, 0, -0.42);
+      arms.L.elbow.rotation.set(-1.05, 0, 0);
+      arms.R.shoulder.rotation.set(-2.3, 0, 0.42);
+      arms.R.elbow.rotation.set(-1.05, 0, 0);
     } else if (act === 'hips') {
-      arms.L.shoulder.rotation.set(0, 0, -0.65);
-      arms.L.elbow.rotation.set(0, 0, 0.95);
-      arms.R.shoulder.rotation.set(0, 0, 0.65);
-      arms.R.elbow.rotation.set(0, 0, -0.95);
-    } else if (act === 'stop') {
-      arms.R.shoulder.rotation.set(-1.25, 0.25, 0.15);
-      arms.R.elbow.rotation.set(-0.2, 0, 0);
-      arms.L.shoulder.rotation.set(-1.1, -0.2, -0.15);
+      arms.L.shoulder.rotation.set(0, 0, -0.62);
+      arms.L.elbow.rotation.set(0, 0, 0.92);
+      arms.R.shoulder.rotation.set(0, 0, 0.62);
+      arms.R.elbow.rotation.set(0, 0, -0.92);
     } else if (act === 'talk') {
-      const wave = Math.sin(t * 6.5) * 0.22;
-      arms.R.shoulder.rotation.set(-0.65 + wave, 0, 0.2);
-      arms.R.elbow.rotation.set(-0.85, 0, 0);
-      arms.L.shoulder.rotation.set(-0.55 - wave, 0, -0.2);
-      arms.L.elbow.rotation.set(-0.75, 0, 0);
+      const w = Math.sin(t * 6.0) * 0.20;
+      arms.R.shoulder.rotation.set(-0.60 + w, 0, 0.18);
+      arms.R.elbow.rotation.set(-0.80, 0, 0);
+      arms.L.shoulder.rotation.set(-0.50 - w, 0, -0.18);
+      arms.L.elbow.rotation.set(-0.70, 0, 0);
     } else {
-      arms.L.shoulder.rotation.set(0.08, 0, -0.14);
-      arms.L.elbow.rotation.set(-0.18, 0, 0);
-      arms.R.shoulder.rotation.set(0.08, 0, 0.14);
-      arms.R.elbow.rotation.set(-0.18, 0, 0);
+      arms.L.shoulder.rotation.set(0.06, 0, -0.12);
+      arms.L.elbow.rotation.set(-0.16, 0, 0);
+      arms.R.shoulder.rotation.set(0.06, 0, 0.12);
+      arms.R.elbow.rotation.set(-0.16, 0, 0);
     }
   };
 
   return root;
 }
 
-/**
- * Standard Cinematic 4-Point + Warm Amber / Deep Indigo Lighting Presets
- */
 export function setupCinematicLights(scene, mood = 'night_amber') {
   const THREE = window.THREE;
   const presets = {
-    night_amber: { sky: 0x09112b, fog: 0x0f1c42, fogD: 0.028, hemiTop: 0x5c7bc9, hemiBot: 0x261724, keyCol: 0xffb86c, keyInt: 2.35, fillCol: 0xffd7a8, fillInt: 0.85, rimCol: 0x38bdf8, rimInt: 1.45 },
-    indoor_warm: { sky: 0x1a1d2e, fog: 0x1e2236, fogD: 0.018, hemiTop: 0xffe4bc, hemiBot: 0x543c2e, keyCol: 0xffc982, keyInt: 2.40, fillCol: 0xfff0d4, fillInt: 0.95, rimCol: 0x60a5fa, rimInt: 1.10 },
+    night_amber: { sky: 0x091330, fog: 0x0e1d45, fogD: 0.028, hemiTop: 0x6280cf, hemiBot: 0x261826, keyCol: 0xffb86c, keyInt: 2.35, fillCol: 0xffd7a8, fillInt: 0.90, rimCol: 0x38bdf8, rimInt: 1.40 },
+    indoor_warm: { sky: 0x1a1e30, fog: 0x1e2236, fogD: 0.018, hemiTop: 0xffe4bc, hemiBot: 0x543c2e, keyCol: 0xffc982, keyInt: 2.40, fillCol: 0xfff0d4, fillInt: 0.95, rimCol: 0x60a5fa, rimInt: 1.10 },
     car_interior: { sky: 0x0a1024, fog: 0x0d1630, fogD: 0.025, hemiTop: 0x4b6399, hemiBot: 0x1e1824, keyCol: 0xffb05c, keyInt: 2.20, fillCol: 0x93c5fd, fillInt: 0.65, rimCol: 0xfde047, rimInt: 1.25 },
     day: { sky: 0x7cc0e3, fog: 0xc4e2f2, fogD: 0.024, hemiTop: 0xf0f9ff, hemiBot: 0x6b7c5e, keyCol: 0xffe6b8, keyInt: 2.35, fillCol: 0xfff3de, fillInt: 0.95, rimCol: 0x38bdf8, rimInt: 1.25 },
   };
@@ -571,17 +638,17 @@ export function setupCinematicLights(scene, mood = 'night_amber') {
   scene.background = new THREE.Color(p.sky);
   scene.fog = new THREE.FogExp2(p.fog, p.fogD);
 
-  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.15);
+  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.18);
   scene.add(hemi);
 
   const key = new THREE.DirectionalLight(p.keyCol, p.keyInt);
-  key.position.set(2.8, 4.6, 5.0);
+  key.position.set(2.8, 4.6, 5.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
 
   const faceFill = new THREE.DirectionalLight(p.fillCol, p.fillInt);
-  faceFill.position.set(-1.6, 2.0, 5.2);
+  faceFill.position.set(-1.6, 2.0, 5.4);
   scene.add(faceFill);
 
   const rim = new THREE.DirectionalLight(p.rimCol, p.rimInt);
@@ -591,33 +658,22 @@ export function setupCinematicLights(scene, mood = 'night_amber') {
   return { hemi, key, faceFill, rim };
 }
 
-/**
- * Volumetric Diagonal Light Shaft (car window beam / streetlamp cone)
- */
 export function addLightShaft(scene, pos, rotZ = -0.35, width = 0.55, height = 3.2, color = '#fff0c2', opacity = 0.14) {
   const THREE = window.THREE;
-  const mat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(color),
-    transparent: true,
-    opacity,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const beam = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+  const beam = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, height),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })
+  );
   beam.position.set(...pos);
   beam.rotation.z = rotZ;
   scene.add(beam);
   return beam;
 }
 
-/**
- * Glowing 3D Smartphone Prop (casts real colored PointLight onto face & fingers!)
- */
 export function createPhoneProp(screenText = '112', bgHex = '#a855f7', glowHex = '#c084fc') {
   const THREE = window.THREE;
   const g = new THREE.Group();
-  const body = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.175, 0.014), toonMat(bgHex, { roughness: 0.25 })), 0.04);
-  g.add(body);
+  g.add(withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.175, 0.014), toonMat(bgHex, { roughness: 0.35 })), 0.025));
   const camLens = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
   camLens.position.set(0.018, 0.052, 0.008);
   g.add(camLens);
@@ -637,9 +693,6 @@ export function createPhoneProp(screenText = '112', bgHex = '#a855f7', glowHex =
   return g;
 }
 
-/**
- * Glowing Background Shop Signboard (adds authentic street depth & color pop)
- */
 export function createSignboard(title, subtitle = '', bgHex = '#facc15', fgHex = '#1e3a8a', borderHex = '#ef4444') {
   const THREE = window.THREE;
   const tex = makeCanvasTexture(512, 192, (ctx, w, h) => {
@@ -652,9 +705,8 @@ export function createSignboard(title, subtitle = '', bgHex = '#facc15', fgHex =
       ctx.fillText(subtitle, w / 2, 144);
     }
   });
-  const board = withOutline(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.08), [
+  return withOutline(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.08), [
     toonMat('#1e293b'), toonMat('#1e293b'), toonMat('#1e293b'), toonMat('#1e293b'),
     new THREE.MeshBasicMaterial({ map: tex }), toonMat('#1e293b')
-  ]), 0.015);
-  return board;
+  ]), 0.012);
 }
