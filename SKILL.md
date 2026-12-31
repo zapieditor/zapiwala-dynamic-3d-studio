@@ -108,17 +108,22 @@ Pacing-calibrated at **~145 spoken words per minute** across all speakers:
 ---
 
 #### STEP 5 OF 7 — 5 VIRAL STORY TOPIC IDEAS
-Pitch **5 fresh, original, high-stakes story concepts** tailored to the chosen **Video Language, Country, Location Setting, and Duration**.
+Pitch **5 fresh, 100% original, high-stakes story concepts** tailored to the chosen **Video Language, Country, Location Setting, and Duration**.
 For each idea show:
-- **Opening On-Screen Hook:** A punchy crisis + viewer decision challenge (naturally phrased in the Video Language).
-- **1-Line Arc:** Tempting wrong move → smart survival/logic choice → unexpected twist.
+- **Opening On-Screen Hook:** A punchy visual crisis + fresh curiosity hook (vary the framing naturally in the Video Language—e.g., *"10 Seconds to Choose..."*, *"Spot the Hidden Trap!"*, *"Would You Survive This?"*, *"What's the Smart Move?"*—NEVER reuse repetitive copycat templates).
+- **1-Line Arc:** Tempting reckless move → clever real-world survival/logic move → unexpected visual twist.
 
 Mark the strongest viral hook with `★`. Add:
 - Type **`1`–`5`** to select an idea
 - Type **`more`** for 5 completely new ideas
 - Or **type your own story topic** directly
 
-*(Keep ideas grounded in relatable everyday emergencies: gas valve hiss, sudden power cut, suspicious parcel, jammed lift, flooded underpass, strange midnight knock, scam OTP call, stranded vehicle, wrong last train, locked terrace door, etc.)*
+**Originality & Anti-Cliché Rule (STRICT):**
+- **NEVER suggest overused/cliché topics:** Do NOT pitch kitchen gas leak / light switch, jammed elevator/lift, ATM helper, OTP/bank officer scam call, stray dogs chasing a scooter, running after a last train, fake highway accident, locked bathroom/terrace door, or wrong delivery parcel.
+- **ALWAYS invent fresh, visually cinematic 3D scenarios** drawn from diverse original categories matched to the user's Step 3 setting:
+  - *Nature & Physics Traps:* sudden riverbed flash flood, steaming car radiator cap on a hill pass, swaying rope bridge in wind, beehive swarm in an orchard, leaking rowboat in fog, quicksand/silt bank, runaway loaded cart on a slope, lightning-prone metal watchtower.
+  - *Everyday Mystery & Mind-Games:* swapped suitcase at a busy terminal, mysterious brass trunk in an old storeroom, strange GPS shortcut onto an unfinished bridge, glowing trail in a misty forest, ticking heirloom clock hiding a secret, eerie bell ringing in a closed schoolhouse.
+  - *High-Stakes Comedy-Suspense:* wedding ring slipping toward a street grate, runaway drone carrying house keys across rooftops, accidental live-mic broadcast at a town gathering, trapped pet on a narrow ledge during a storm.
 
 ---
 
