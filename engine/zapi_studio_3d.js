@@ -228,7 +228,7 @@ export function createZapiCharacter(spec = {}) {
 
   const regionPalette = SKIN_PALETTES[spec.region ?? 'india'] || SKIN_PALETTES.india;
   const defaultSkin = regionPalette[spec.skinIndex ?? 1] || regionPalette[0];
-  const skinMat = toonMat(spec.skin ?? defaultSkin, { roughness: 0.48 });
+  const skinMat = toonMat(spec.skin ?? defaultSkin, { roughness: 0.40, metalness: 0.02 });
   const hairTex = makePatternTexture('hair', spec.hairColor ?? '#241712', '#3a241b', 2);
   const hairMat = toonMat(spec.hairColor ?? '#241712', { map: hairTex, roughness: 0.65 });
   const topTex = spec.pattern ? makePatternTexture(spec.pattern, spec.c1 ?? '#1d74d8', spec.c3 ?? '#facc15', 3) : null;
@@ -308,14 +308,14 @@ export function createZapiCharacter(spec = {}) {
     posAttr.setXYZ(i, vx * 0.98 * jawTaper, vy * 1.05, vz * 0.97 * jawTaper);
   }
   headGeo.computeVertexNormals();
-  const headMesh = withOutline(new THREE.Mesh(headGeo, skinMat), 0.020);
+  const headMesh = withOutline(new THREE.Mesh(headGeo, skinMat), 0.015);
   headGroup.add(headMesh);
 
   // Ears (+ optional gold earrings)
   for (const sd of [-1, 1]) {
     const earGeo = new THREE.SphereGeometry(0.042, 20, 16);
     earGeo.scale(0.55, 1.15, 0.72);
-    const ear = withOutline(new THREE.Mesh(earGeo, skinMat), 0.05);
+    const ear = withOutline(new THREE.Mesh(earGeo, skinMat), 0.04);
     ear.position.set(sd * 0.215, -0.01, -0.015);
     headGroup.add(ear);
     if (spec.earrings) {
@@ -325,12 +325,44 @@ export function createZapiCharacter(spec = {}) {
     }
   }
 
-  // Smooth Sculpted 3D Nose
-  const noseGeo = new THREE.ConeGeometry(0.026, 0.068, 20);
-  const nose = withOutline(new THREE.Mesh(noseGeo, skinMat), 0.06);
-  nose.rotation.x = Math.PI * 0.12;
-  nose.position.set(0, -0.02, 0.218);
+  // Soft Rounded Sculpted Nose (smooth organic button/bridge — NEVER a pointy cone!)
+  const noseGeo = new THREE.CapsuleGeometry(0.020, 0.026, 12, 18);
+  const nose = withOutline(new THREE.Mesh(noseGeo, skinMat), 0.045);
+  nose.rotation.x = 0.28;
+  nose.position.set(0, -0.022, 0.216);
   headGroup.add(nose);
+
+  // Optional Mustache (for Father / Uncle / Guard characters)
+  if (spec.mustache) {
+    const stacheGrp = new THREE.Group();
+    stacheGrp.position.set(0, -0.068, 0.208);
+    for (const sd of [-1, 1]) {
+      const half = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.058, 8, 14), hairMat), 0.04);
+      half.rotation.z = Math.PI * 0.5 - sd * 0.28;
+      half.position.set(sd * 0.036, 0, 0);
+      stacheGrp.add(half);
+    }
+    headGroup.add(stacheGrp);
+  }
+
+  // Optional Scooter/Bike Helmet with Visor (sits cleanly ABOVE eyebrows!)
+  if (spec.helmet) {
+    const helmMat = toonMat(typeof spec.helmet === 'string' ? spec.helmet : '#ef4444', { roughness: 0.25, metalness: 0.12 });
+    const shell = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.256, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.50), helmMat), 0.016);
+    shell.position.set(0, 0.068, -0.024);
+    shell.rotation.x = -0.34;
+    headGroup.add(shell);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.16, 0.30), toonMat('#fef08a', { roughness: 0.3 }));
+    stripe.position.set(0, 0.245, -0.03);
+    headGroup.add(stripe);
+    const visor = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.032, 0.07), toonMat('#1f2937', { roughness: 0.2 })), 0.03);
+    visor.position.set(0, 0.158, 0.205);
+    headGroup.add(visor);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.011, 10, 28, Math.PI), toonMat('#18181b'));
+    strap.rotation.z = Math.PI;
+    strap.position.set(0, -0.02, 0.01);
+    headGroup.add(strap);
+  }
 
   // Expressive Eyes + Brows + Optional Glasses + Bindi
   const eyeTexNormal = makeEyeTexture(spec.eyeColor ?? '#5c3818', spec.mood ?? 'normal', false);
@@ -375,14 +407,18 @@ export function createZapiCharacter(spec = {}) {
     headGroup.add(bindi);
   }
 
-  // Expressive Lip-Sync Mouth (smooth dark interior + teeth + animated scale)
+  // Expressive Lip-Sync Mouth (soft curved lips + clean dark interior + subtle teeth)
   const mouthGroup = new THREE.Group();
-  mouthGroup.position.set(0, -0.105, 0.202);
-  const mouthInner = new THREE.Mesh(new THREE.SphereGeometry(0.042, 20, 16), toonMat('#3f0d16', { roughness: 0.8 }));
-  mouthInner.scale.set(1.1, 0.42, 0.35);
+  mouthGroup.position.set(0, -0.105, 0.204);
+  const lipColor = spec.lipColor ?? (spec.bindi || spec.earrings ? '#c24a42' : '#9c4e3e');
+  const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 12, 24), toonMat(lipColor, { roughness: 0.42 }));
+  lipRing.scale.set(1.12, 0.55, 0.45);
+  mouthGroup.add(lipRing);
+  const mouthInner = new THREE.Mesh(new THREE.SphereGeometry(0.035, 20, 16), toonMat('#3a0d16', { roughness: 0.85 }));
+  mouthInner.scale.set(1.08, 0.42, 0.30);
   mouthGroup.add(mouthInner);
-  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.016, 0.012), toonMat('#f8fafc', { roughness: 0.3 }));
-  teeth.position.set(0, 0.012, 0.012);
+  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.013, 0.010), toonMat('#f8fafc', { roughness: 0.25 }));
+  teeth.position.set(0, 0.010, 0.011);
   mouthGroup.add(teeth);
   headGroup.add(mouthGroup);
 
@@ -505,30 +541,31 @@ export function createZapiCharacter(spec = {}) {
 }
 
 /**
- * Standard Cinematic 3-Point + Atmospheric Lighting Setup
+ * Standard Cinematic 4-Point + Warm Amber / Deep Indigo Lighting Presets
  */
-export function setupCinematicLights(scene, mood = 'night') {
+export function setupCinematicLights(scene, mood = 'night_amber') {
   const THREE = window.THREE;
   const presets = {
-    night: { sky: 0x0d1736, fog: 0x14244d, fogD: 0.032, hemiTop: 0x8ea8e6, hemiBot: 0x332744, keyCol: 0xfff0d4, keyInt: 1.95, fillInt: 0.85, rimCol: 0x38bdf8, rimInt: 1.35 },
-    indoor: { sky: 0x243047, fog: 0x243047, fogD: 0.022, hemiTop: 0xd8e4f5, hemiBot: 0x695954, keyCol: 0xfff5e0, keyInt: 2.15, fillInt: 0.92, rimCol: 0x7dd3fc, rimInt: 1.15 },
-    day: { sky: 0x7cc0e3, fog: 0xc4e2f2, fogD: 0.026, hemiTop: 0xf0f9ff, hemiBot: 0x6b7c5e, keyCol: 0xffe8be, keyInt: 2.30, fillInt: 0.95, rimCol: 0x38bdf8, rimInt: 1.25 },
+    night_amber: { sky: 0x09112b, fog: 0x0f1c42, fogD: 0.028, hemiTop: 0x5c7bc9, hemiBot: 0x261724, keyCol: 0xffb86c, keyInt: 2.35, fillCol: 0xffd7a8, fillInt: 0.85, rimCol: 0x38bdf8, rimInt: 1.45 },
+    indoor_warm: { sky: 0x1a1d2e, fog: 0x1e2236, fogD: 0.018, hemiTop: 0xffe4bc, hemiBot: 0x543c2e, keyCol: 0xffc982, keyInt: 2.40, fillCol: 0xfff0d4, fillInt: 0.95, rimCol: 0x60a5fa, rimInt: 1.10 },
+    car_interior: { sky: 0x0a1024, fog: 0x0d1630, fogD: 0.025, hemiTop: 0x4b6399, hemiBot: 0x1e1824, keyCol: 0xffb05c, keyInt: 2.20, fillCol: 0x93c5fd, fillInt: 0.65, rimCol: 0xfde047, rimInt: 1.25 },
+    day: { sky: 0x7cc0e3, fog: 0xc4e2f2, fogD: 0.024, hemiTop: 0xf0f9ff, hemiBot: 0x6b7c5e, keyCol: 0xffe6b8, keyInt: 2.35, fillCol: 0xfff3de, fillInt: 0.95, rimCol: 0x38bdf8, rimInt: 1.25 },
   };
-  const p = presets[mood] || presets.indoor;
+  const p = presets[mood] || presets.night_amber;
   scene.background = new THREE.Color(p.sky);
   scene.fog = new THREE.FogExp2(p.fog, p.fogD);
 
-  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.30);
+  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.15);
   scene.add(hemi);
 
   const key = new THREE.DirectionalLight(p.keyCol, p.keyInt);
-  key.position.set(2.8, 5.2, 5.2);
+  key.position.set(2.8, 4.6, 5.0);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
 
-  const faceFill = new THREE.DirectionalLight(0xfff3de, p.fillInt);
-  faceFill.position.set(-1.8, 2.2, 5.5);
+  const faceFill = new THREE.DirectionalLight(p.fillCol, p.fillInt);
+  faceFill.position.set(-1.6, 2.0, 5.2);
   scene.add(faceFill);
 
   const rim = new THREE.DirectionalLight(p.rimCol, p.rimInt);
@@ -536,4 +573,72 @@ export function setupCinematicLights(scene, mood = 'night') {
   scene.add(rim);
 
   return { hemi, key, faceFill, rim };
+}
+
+/**
+ * Volumetric Diagonal Light Shaft (car window beam / streetlamp cone)
+ */
+export function addLightShaft(scene, pos, rotZ = -0.35, width = 0.55, height = 3.2, color = '#fff0c2', opacity = 0.14) {
+  const THREE = window.THREE;
+  const mat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color),
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+  beam.position.set(...pos);
+  beam.rotation.z = rotZ;
+  scene.add(beam);
+  return beam;
+}
+
+/**
+ * Glowing 3D Smartphone Prop (casts real colored PointLight onto face & fingers!)
+ */
+export function createPhoneProp(screenText = '112', bgHex = '#a855f7', glowHex = '#c084fc') {
+  const THREE = window.THREE;
+  const g = new THREE.Group();
+  const body = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.175, 0.014), toonMat(bgHex, { roughness: 0.25 })), 0.04);
+  g.add(body);
+  const camLens = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+  camLens.position.set(0.018, 0.052, 0.008);
+  g.add(camLens);
+  const tex = makeCanvasTexture(256, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = bgHex; ctx.fillRect(14, 14, w - 28, h - 28);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 78px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(screenText, w / 2, h / 2);
+  });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.078, 0.158), new THREE.MeshBasicMaterial({ map: tex }));
+  screen.position.z = -0.008;
+  screen.rotation.y = Math.PI;
+  g.add(screen);
+  const pt = new THREE.PointLight(new THREE.Color(glowHex), 1.4, 1.4);
+  pt.position.set(0, 0, -0.14);
+  g.add(pt);
+  return g;
+}
+
+/**
+ * Glowing Background Shop Signboard (adds authentic street depth & color pop)
+ */
+export function createSignboard(title, subtitle = '', bgHex = '#facc15', fgHex = '#1e3a8a', borderHex = '#ef4444') {
+  const THREE = window.THREE;
+  const tex = makeCanvasTexture(512, 192, (ctx, w, h) => {
+    ctx.fillStyle = bgHex; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = borderHex; ctx.lineWidth = 14; ctx.strokeRect(7, 7, w - 14, h - 14);
+    ctx.fillStyle = fgHex; ctx.font = '900 58px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(title, w / 2, subtitle ? 86 : 112);
+    if (subtitle) {
+      ctx.fillStyle = borderHex; ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(subtitle, w / 2, 144);
+    }
+  });
+  const board = withOutline(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.08), [
+    toonMat('#1e293b'), toonMat('#1e293b'), toonMat('#1e293b'), toonMat('#1e293b'),
+    new THREE.MeshBasicMaterial({ map: tex }), toonMat('#1e293b')
+  ]), 0.015);
+  return board;
 }

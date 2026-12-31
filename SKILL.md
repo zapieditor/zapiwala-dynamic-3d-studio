@@ -263,16 +263,16 @@ Check once silently:
 ### Checkpoint 4 — Storyboard, Camera & HUD Approval Gate (`shot_sheet.png`)
 Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/scene.json` (Mobile) matching the Step 3 **Country & Location Setting**.
 
-**Mandatory Cinematography & Retention Rules:**
-1. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook Card on screen.
-2. **Cut Every 1.5–3.5 Seconds:** Change shot size (`ECU`, `CU`, `MCU`, `MS`, `WS`, `OTS`) or camera angle (`low`, `high`, `dolly-in`, `orbit`, `handheld shake`) on every cut. Never hold a static shot > 4 seconds.
-3. **Active Character Blocking:** Characters point, grab, turn heads, lean, run, hold props (phone, torch, parcel, keys, lantern), sweat, or recoil—never frozen statues.
-4. **Word-Locked Cuts & Editorial Broadcast HUD:** Lock every shot transition, HUD popup, and caption highlight directly to `voice_timeline.json` timestamps:
-   - **Hook Card** (0–2.5s): Crisp bold floating uppercase text with thick dark outline (white situation line + golden-yellow decision question — NO heavy boxy banner blocking faces).
-   - **Decision Card** (during dilemma): Clean white rounded card with thin black border, yellow text highlight, animated red strikethrough `✗`, and green `✓` reveal.
-   - **Live Tension Meter** (top-right corner): Compact dark pill with glowing colored progress dots/bar (`GAS`, `WATER`, `TIMER`, etc.).
-   - **Rule / Fact Card** (clean white card below decision card, verified facts only) & **Share CTA Card** (final beat).
-   - **Floating Outlined Subtitles (NO black rectangle bar!):** Clean, bold floating text with thick dark stroke (`Speaker:` in character accent color + white dialogue + active spoken word highlighted in warm gold `#FACC15`), placed cleanly in the lower third without covering character faces.
+**Mandatory Cinematography, Lighting & Retention Rules:**
+1. **Warm Amber Key vs. Deep Indigo Shadow Lighting:** Always use `setupCinematicLights(scene, 'night_amber' | 'indoor_warm' | 'car_interior' | 'day')` + `addLightShaft()` volumetric beams + practical glowing props (`createPhoneProp()`, `createSignboard()`, warm lamp halos) so faces glow warmly against rich, atmospheric backgrounds.
+2. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook or Time/Location Pill on screen.
+3. **Cut Every 1.5–3.5 Seconds + Mandatory Prop/Hand Insert Shots:** Alternate shot sizes (`ECU`, `CU`, `MCU`, `MS`, `WS`, `OTS`) and include an **Extreme Close-Up Hand/Prop Insert Shot every 3–4 cuts** (e.g., 5-finger hand reaching for a switch/latch, glowing GPS/phone screen, car lock pin, meter/oar/object) so every cut feels like a real animated film. Never hold a static shot > 4 seconds.
+4. **Active Character Blocking & Rich 3D Props:** Characters grab wrists, hold glowing phones, wear helmets/glasses/mufflers/bangles, point, lean out of doorframes/car windows, or recoil—never frozen talking heads.
+5. **Word-Locked Cuts & Editorial Broadcast HUD:** Lock every shot transition, HUD popup, and caption highlight directly to `voice_timeline.json` timestamps:
+   - **Time & Location Pill** (top-left, e.g., `RAAT 11:40 · KOHRA · 2 MINUTE KA HALT`): Sleek ice-white pill with crisp dark border.
+   - **Decision Card** (top-left): Clean white/warm-yellow rounded card with crisp black border, yellow text highlight, animated red strikethrough `✗`, and green `✓` reveal.
+   - **Live Tension / Distance Meter** (top-right corner): Compact dark pill with glowing colored progress dots or bold gold numeric readout (`PETROL PUMP / 4 KM`, `WATER`, `TIMER`).
+   - **Floating Outlined Subtitles (NO black rectangle bar!):** Clean bold floating text with thick dark stroke (`Speaker:` in character accent color + white dialogue + active spoken word highlighted in warm gold `#FACC15`), placed cleanly in the lower third without covering character faces.
 
 Capture 1 representative frame from **every shot** into `W/work/shot_sheet.png` (`python3 scripts/mobile_3d_renderer.py --scene W/scene.json --timeline W/work/voice_timeline.json --mode sheet --out W/work/shot_sheet.png` in Mobile Mode, or Puppeteer contact sheet in PC Mode), inspect it visually (`read_file`), and **show `shot_sheet.png` to the user and pause**:
 > *"⚡ **Checkpoint 4 — Storyboard & HUD Review:** Reply **`approve`** to move to sound & final render, or tell me any shot number, camera angle, lighting, or HUD text to adjust!"*
