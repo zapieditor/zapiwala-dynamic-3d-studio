@@ -165,23 +165,30 @@ Mark the strongest viral hook with `★`. Add:
 - **Full-Circle Closing Line:** Flip the meaning of the opening line.
 
 #### Universal Writing & Safety Standards
-- **Fresh Cast Every Time:** 3–5 distinct characters with new names, personalities, and recognizable outfits/colors tailored to the country and location.
+- **Culturally Authentic, Fresh Cast Every Time (STRICT):** 3–5 distinct characters with fresh names, personalities, and recognizable outfits/colors matched specifically to the chosen **Step 2 Video Language + Step 3 Country/Region**:
+  - *Examples by region:* North India (Vikram, Kavya, Dev, Nisha, Harsh), Maharashtra/Marathi (Omkar, Snehal, Sagar, Tanvi), Bengal/Bengali (Sourav, Ritika, Anirban, Diya), South India (Karthik, Ananya, Siddharth, Divya), USA/UK (Jake, Maya, Owen, Clara), Mexico/Spain (Mateo, Sofia, Diego, Elena), UAE/Arabic (Tariq, Layla, Omar, Nadia), Indonesia (Bima, Sari, Rizky, Putri).
+  - **NEVER reuse generic overused AI names** (do NOT default to *Rohan, Meera, Chotu, Golu, Rahul, Priya, Amit, Kabir, Naina*). Every story gets brand-new names that fit the exact country and language.
 - **Visual Action Dialogue:** Short spoken lines (3–12 words). Every line triggers visible 3D camera action—never describe what is already on screen.
 - **Clean Pronunciation:** Match gender/age grammar. For Devanagari/non-Latin scripts, keep common English loanwords in English letters (`phone`, `switch`, `gate`, `battery`) and spell out numbers as words for accurate TTS.
 - **Safe & Original:** No real celebrities, no copyrighted brands, no gore/blood, no child harm, no self-harm methods, no preachy lectures.
 
 ---
 
-### 📦 Script Output & Next-Step Choice
+### 📦 Script Output, ElevenLabs Voice Casting & Next-Step Choice
 Output:
-1. **Cast & Voice Sheet (Markdown Table):** `Character | Age | Personality | Outfit & Colors | Free Neural Voice (edge-tts) | Pro Voice Design Prompt`
+1. **Cast & Voice Sheet (Markdown Table):**
+   - For **Multi-Voice:** `Character | Age | Personality | Outfit & Colors | Free Neural Voice (edge-tts) | Suggested ElevenLabs Voice (Library Search + Voice Design)`
+   - For **Single Narrator:** Show a dedicated **🎙️ Narrator Voice Card** with both the **Free Neural Voice (`edge-tts`)** AND the **Suggested ElevenLabs Voice** (exact country/accent + gender + age + tone + ElevenLabs Voice Library search keywords + 25-word Voice Design Prompt).
+   - *Rule:* Tailor every Suggested ElevenLabs Voice directly to that character's country, language, gender, age, and personality (e.g., *"Indian Male, 24, cocky & energetic — ElevenLabs Search: 'Indian male energetic young' | Voice Design: ..."*). Never invent fake Voice IDs.
+   - Always include right below the Voice Sheet:
+     > 🎙️ **Generate Studio Voices on ElevenLabs:** https://zapiwala.ai/s/ipR4S
 2. **Spoken Dialogue Blocks:** Clean code blocks containing ONLY spoken words (optional subtle cues like `[whispers]` or `[panicked]` max once every 3–4 blocks).
-   - *Single Narrator:* One clean code block (or ~2-min parts for long-form).
-   - *Multi-Voice:* One numbered block per uninterrupted speaking turn with `**N. 🎙️ CHARACTER — Tone**` above every block. Never two consecutive blocks by the same character.
+   - *Single Narrator:* Show `**🎙️ NARRATOR → [Suggested ElevenLabs Voice Archetype]**` above ONE clean code block (or ~2-min parts for long-form).
+   - *Multi-Voice:* One numbered block per uninterrupted speaking turn with `**N. 🎙️ CHARACTER — [Tone] | ElevenLabs: [Suggested Voice Archetype]**` above every block. Never two consecutive blocks by the same character.
 
 After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
 1. **Free Built-In Multi-Voice (`edge-tts`) ★** — Customize any character's voice/speed/pitch or type **`voice`** to generate free neural multi-voice audio right now.
-2. **Pro Studio Multi-Voice (ElevenLabs / Custom MP3)** — Copy the Voice Design Prompts + turn-by-turn dialogue blocks above into ElevenLabs (using *"Add speaker"*), export ONE combined MP3, and upload it here for automatic word-level lip-sync & caption alignment.
+2. **Pro Studio Multi-Voice (ElevenLabs — https://zapiwala.ai/s/ipR4S)** — Open ElevenLabs via the link, select the suggested character voices (using *"Add speaker"* for multi-voice or single narrator mode), paste the dialogue blocks above, export ONE combined MP3, and upload it here for automatic word-level lip-sync & caption alignment.
 3. **Edit Script (`edit`)** — Tweak any line, character, or twist first.
 
 ---
