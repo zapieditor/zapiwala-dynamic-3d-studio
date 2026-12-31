@@ -174,41 +174,38 @@ Output:
    - *Single Narrator:* One clean code block (or ~2-min parts for long-form).
    - *Multi-Voice:* One numbered block per uninterrupted speaking turn with `**N. 🎙️ CHARACTER — Tone**` above every block. Never two consecutive blocks by the same character.
 
-After delivering the script, offer **3 immediate next actions**:
-- Type **`render`** → Automatically generate the **free neural voiceover (`edge-tts`) + full 3D animated MP4 video** right now!
-- Or **upload your own ElevenLabs / custom MP3** → Sync your audio and render the 3D animated MP4!
-- Type **`edit`** → Tweak any line, character, or twist before rendering.
+After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
+1. **Free Built-In Multi-Voice (`edge-tts`) ★** — Customize any character's voice/speed/pitch or type **`voice`** to generate free neural multi-voice audio right now.
+2. **Pro Studio Multi-Voice (ElevenLabs / Custom MP3)** — Copy the Voice Design Prompts + turn-by-turn dialogue blocks above into ElevenLabs (using *"Add speaker"*), export ONE combined MP3, and upload it here for automatic word-level lip-sync & caption alignment.
+3. **Edit Script (`edit`)** — Tweak any line, character, or twist first.
 
 ---
 
-## PART 2 — END-TO-END 3D TOON VIDEO PRODUCTION ENGINE
+## PART 2 — END-TO-END 3D TOON VIDEO PRODUCTION ENGINE (5 DIRECTOR CHECKPOINTS)
 
-When the user types **`render`** (or uploads an MP3 audio file), execute this exact 6-stage pipeline automatically in a clean project folder `W/`:
+**Interactive Quality-Gate Rule:** By default, ALWAYS pause at each Director Checkpoint below and wait for the user's approval or tweak before moving to the next stage (unless the user explicitly types `auto-render` to skip gates).
 
 ### Stage 0 — Automatic Environment Detection (Mobile vs. PC)
 Check once silently:
-1. Check if `ffmpeg`, `python3`, `numpy`, and `PIL` (`Pillow`) are available (`pip install --break-system-packages numpy pillow edge-tts` if missing).
-2. Check if Chrome/Chromium + `node` + `puppeteer-core` are available:
-   - **If Chrome + Node are available (PC/Mac):** Use the **Three.js WebGL + Headless Chrome** backend.
-   - **If Chrome is NOT available (Claude Mobile / Cloud Linux container):** Automatically switch to the **Pure-Python Mobile 3D Renderer** (`scripts/mobile_3d_renderer.py`) — zero Chrome, zero GPU, zero C compiler needed! Use `--fast` (`720p`) if the cloud container has tight time limits.
-3. For audio on Mobile/Cloud containers where outbound internet is blocked:
-   - If the user uploaded an MP3 (e.g. ElevenLabs / recorded voice), align it offline via `scripts/generate_voices.py --align AUDIO.mp3`.
-   - Otherwise try `edge-tts`; if network is blocked, tell the user in one friendly line to upload their MP3 (or use offline TTS if `espeak-ng` is installed).
+1. Verify `ffmpeg`, `python3`, `numpy`, and `PIL` (`Pillow`) are available (`pip install --break-system-packages numpy pillow edge-tts` if missing).
+2. Auto-detect rendering backend:
+   - **If Chrome/Chromium + Node are available (PC/Mac):** Use the **Three.js WebGL + Headless Chrome** backend.
+   - **If Chrome is NOT available (Claude Mobile / Cloud Linux container):** Automatically switch to the **Pure-Python Mobile 3D Renderer** (`scripts/mobile_3d_renderer.py`) — zero Chrome, zero GPU, zero C compiler needed!
 
-### Stage 1 — Multilingual Voiceover & Exact Word Timestamps
-- **Free Built-In Multi-Voice (`edge-tts`):** Run `scripts/generate_voices.py` on `W/script.json` to synthesize distinct neural voices per character in the chosen **Video Language** (Hindi, English, Hinglish, Marathi, Bengali, Tamil, Telugu, Spanish, Arabic, etc.) and output:
-  - `W/work/voice.wav` (48 kHz mono)
-  - `W/work/voice_timeline.json` (exact start/end seconds + word-level timestamps for every line)
-- **Custom User Audio (ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --align AUDIO.mp3` to normalize the audio and align every script line to exact millisecond timestamps.
-- Always inspect `voice_timeline.json` to verify zero overlapping or clipped lines before directing shots.
+### Checkpoint 2 — Audio Generation & Timing Lock (`voice.wav` + `voice_timeline.json`)
+- **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language (Hindi, English, Hinglish, Marathi, Bengali, Tamil, Telugu, Spanish, Arabic, etc.).
+  - *Offline Mobile Fallback:* If outbound network is blocked in a mobile sandbox, politely ask the user to upload their ElevenLabs/recorded MP3 (Path B).
+- **Path B (Custom User Audio — ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --script W/script.json --align AUDIO.mp3 --out W/work/` to normalize and align every line to exact millisecond timestamps.
+- Show a crisp 1-line confirmation of total audio duration and line count, then proceed to Checkpoint 3.
 
-### Stage 2 — Procedural 3D Character Cast & Visual QA (`cast_sheet.png`)
+### Checkpoint 3 — 3D Cast Approval Gate (`cast_sheet.png`)
 - **PC Mode:** Build `W/scene/characters.js` in **Three.js** (`MeshToonMaterial` + crisp inverted-hull dark outlines + expressive eyes, brows, blinking, and audio-amplitude lip-sync mouth rigs).
 - **Mobile/Cloud Mode:** Define `cast` in `W/scene.json` and run `python3 scripts/mobile_3d_renderer.py --scene W/scene.json --mode cast --out W/work/cast_sheet.png`.
-- Inspect `W/work/cast_sheet.png` visually (`read_file`) and fix any clipped geometry, dark faces, or look-alike silhouettes before animating.
+- Inspect `W/work/cast_sheet.png` visually (`read_file`), fix any obvious glitches yourself, and **show `cast_sheet.png` to the user and pause**:
+  > *"⚡ **Checkpoint 3 — 3D Cast Review:** Reply **`approve`** to lock this cast, or tell me any character's outfit, hair, or colors to tweak!"*
 
-### Stage 3 — Procedural 3D Environment, Shot Direction & Interactive HUD
-Build `W/scene/world.js` and `W/scene/director.js` in Three.js matching the Step 3 **Country & Location Setting** (warm/cool key+rim lighting, volumetric streetlamps/lanterns, moving vehicles/particles, parallax props).
+### Checkpoint 4 — Storyboard, Camera & HUD Approval Gate (`shot_sheet.png`)
+Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/scene.json` (Mobile) matching the Step 3 **Country & Location Setting**.
 
 **Mandatory Cinematography & Retention Rules:**
 1. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook Card on screen.
@@ -221,25 +218,17 @@ Build `W/scene/world.js` and `W/scene/director.js` in Three.js matching the Step
    - **Rule / Fact Card** (optional, verified facts only) & **Share CTA Card** (final beat).
    - **Word-Synced Captions:** Large, mobile-safe, high-contrast bold text with active-word highlight—never covering character eyes/faces.
 
-### Stage 4 — Shot Contact Sheet QA (`shot_sheet.png`)
-Before full rendering, capture 1–2 representative frames from **every single shot** into `W/work/shot_sheet.png` (`python3 scripts/mobile_3d_renderer.py --scene W/scene.json --timeline W/work/voice_timeline.json --mode sheet --out W/work/shot_sheet.png` in Mobile/Cloud Mode, or Puppeteer contact sheet in PC Mode) and inspect it visually (`read_file`).
-Verify and fix:
-- Zero faces hidden behind walls, doors, or HUD cards
-- Zero character limbs clipping through props or bodies
-- Readable lighting on every face (`fill` light balanced against dark night sets)
-- Strong framing variety across consecutive shots
+Capture 1 representative frame from **every shot** into `W/work/shot_sheet.png` (`python3 scripts/mobile_3d_renderer.py --scene W/scene.json --timeline W/work/voice_timeline.json --mode sheet --out W/work/shot_sheet.png` in Mobile Mode, or Puppeteer contact sheet in PC Mode), inspect it visually (`read_file`), and **show `shot_sheet.png` to the user and pause**:
+> *"⚡ **Checkpoint 4 — Storyboard & HUD Review:** Reply **`approve`** to move to sound & final render, or tell me any shot number, camera angle, lighting, or HUD text to adjust!"*
 
-### Stage 5 — `-14 LUFS` Procedural Audio Mastering (`scripts/mix_audio.py`)
-Run `scripts/mix_audio.py` to layer:
-- Mastered dialogue (`voice.wav`, crisp EQ + gentle compression)
-- Procedural mood music bed (`tension`, `chase`, `mystery`, `dread`, `emotional`, ducked cleanly under speech)
-- Crisp, minimal SFX locked to exact visual events (whoosh on cuts, sting on reveals, heartbeat on meter spikes, switch click, knock, gas hiss, thunder, phone ring — **zero annoying typewriter beds**)
-- Loudness-normalized to **-14 LUFS** stereo AAC (`48 kHz`).
+### Checkpoint 5 — Sound Design, Final Render & Viral Export Pack
+Before rendering the final MP4, ask the user two quick choices in one message:
+1. **Background Music Mood:** `1. Tension ★` | `2. Chase` | `3. Mystery` | `4. None`
+2. **Export Quality:** `1. 1080p Full HD ★` *(best for PC)* | `2. 720p Fast` *(best for Mobile/quick turnaround)*
 
-### Stage 6 — Deterministic Frame Render, Final Mux & Delivery
-1. Render deterministic 30fps frames (`1080×1920` for 9:16, `1920×1080` for 16:9, `1080×1080` for 1:1):
-   - **PC Mode:** Headless Chrome stepping `window.renderAt(t)` frame-by-frame → FFmpeg mux with `master_audio.m4a`.
-   - **Mobile/Cloud Mode:** `python3 scripts/mobile_3d_renderer.py --scene W/scene.json --timeline W/work/voice_timeline.json --audio W/work/master_audio.m4a --mode render --out W/<seo-title>.mp4`.
-2. Extract 6 final QA frames across the video (`0s`, `20%`, `40%`, `60%`, `80%`, `end`) and inspect visually.
-3. Auto-reveal the finished MP4 in Finder/Explorer on PC/Mac (`open -R` / `explorer /select,`), or present the downloadable MP4 directly in chat on Mobile.
-4. Deliver the file along with a viral **Title, Short Description, 5 Hashtags**, and close with `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO`.
+Once confirmed:
+1. Run `scripts/mix_audio.py` to master dialogue + ducked mood music + crisp event-locked SFX (`whoosh`, `sting`, `boom`, `heartbeat`, `click`, `ding` — **zero annoying typewriter beds**) to **-14 LUFS** stereo AAC (`48 kHz`).
+2. Render deterministic 30fps frames and mux with FFmpeg (`libx264`, `crf 19`, `yuv420p`, `+faststart`) into `W/<seo-title>.mp4`.
+3. Extract 6 final QA frames across the video (`0s`, `20%`, `40%`, `60%`, `80%`, `end`) and inspect visually.
+4. Auto-reveal the finished MP4 in Finder/Explorer on PC/Mac (`open -R` / `explorer /select,`), or present the downloadable MP4 directly in chat on Mobile.
+5. Deliver the file along with a ready-to-upload **Viral Title, Short Description, 5 Hashtags**, plus a note that the user can request a tweak to any individual shot afterward without re-rendering untouched scenes, and close with `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO`.

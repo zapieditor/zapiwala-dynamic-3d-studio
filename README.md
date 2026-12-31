@@ -11,10 +11,13 @@ An original, all-in-one AI skill by **Zapiwala AI** that merges a **Dynamic 7-St
    - **Step 5:** 5 Viral Story Topic Ideas (`more` for 5 new ideas or Custom)
    - **Step 6:** Voice Setting (Single Narrator, Multi-Voice Cast, or Custom)
    - **Step 7:** Aspect Ratio (`9:16`, `16:9`, `1:1`, or Custom)
-2. **Dual-Engine 3D Toon Video Studio (Auto-Detects Mobile vs. PC):**
-   - **PC / Mac Mode:** Three.js WebGL + Headless Chrome + free multilingual neural `edge-tts`
-   - **Mobile / Cloud Mode:** 100% Pure-Python 3D Toon Renderer (`scripts/mobile_3d_renderer.py` — zero Chrome, zero GPU, zero C compiler needed) + offline MP3 alignment or `edge-tts`
-   - Interactive HUD cards (Hook, Live Tension Meter), word-synced captions, Automated Cast & Shot Contact Sheet QA, and broadcast `-14 LUFS` procedural SFX/music!
+2. **Dual-Engine 3D Toon Video Studio with 5 Director Checkpoints (Auto-Detects Mobile vs. PC):**
+   - **Checkpoint 1:** 7-Step Dynamic Script Setup
+   - **Checkpoint 2:** Multi-Voice Audio Studio (Free multilingual neural `edge-tts` OR Pro ElevenLabs/custom MP3 alignment)
+   - **Checkpoint 3:** 3D Cast Approval (`cast_sheet.png` review & live outfit/color tweaks)
+   - **Checkpoint 4:** Storyboard & HUD Review (`shot_sheet.png` camera, lighting & Hook/Meter check)
+   - **Checkpoint 5:** Mood Music (`tension`/`chase`/`mystery`/`none`), `-14 LUFS` SFX, 1080p/720p Render & Viral Export Pack
+   - **PC / Mac Mode:** Three.js WebGL + Headless Chrome | **Mobile / Cloud Mode:** Pure-Python 3D Toon Renderer (`scripts/mobile_3d_renderer.py` — zero Chrome, zero GPU, zero C compiler needed)
 
 ## 📁 Repository Structure
 ```text
