@@ -247,10 +247,12 @@ Check once silently:
 - **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language.
   - *Offline Mobile Fallback:* If outbound network is blocked in a mobile sandbox, politely ask the user to upload their ElevenLabs/recorded MP3 (Path C).
 - **Path B (Auto-Generate via ElevenLabs MCP / API Key):**
-  - If ElevenLabs MCP is connected, synthesize each turn with the character's locked `Voice ID` via MCP and align/stitch into `W/work/voice.wav` + `W/work/voice_timeline.json`.
-  - Otherwise run `scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` with `ELEVENLABS_API_KEY` set in the environment (auto-selects `eleven_v3` when expression tags are used, or `eleven_multilingual_v2` for clean dialogue, and extracts exact word-level timestamps directly from ElevenLabs!).
+  - If ElevenLabs MCP is connected, synthesize each turn with the character's locked `Voice ID` via MCP, stitch into `W/work/voice.wav` + playable `W/work/final_voice.mp3`, and build `W/work/voice_timeline.json`.
+  - Otherwise run `scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` with `ELEVENLABS_API_KEY` set in the environment (auto-selects `eleven_v3` when expression tags are used, or `eleven_multilingual_v2` for clean dialogue, extracts exact word-level timestamps, and exports a universally playable `W/work/final_voice.mp3`!).
+  - **MANDATORY AUDIO PREVIEW GATE:** Immediately after generating audio via ElevenLabs MCP / API, present the playable `W/work/final_voice.mp3` file to the user (provide clickable `file://` link + open/reveal it on PC/Mac, or attach playable MP3 directly on Mobile) and **PAUSE before moving to Checkpoint 3**:
+    > *"🎧 **Audio Preview Ready:** Listen to `final_voice.mp3` above! Reply **`approve`** to continue to Checkpoint 3 (3D Cast Review), or tell me any character's voice, line, or pacing to regenerate."*
 - **Path C (Manual User Audio — ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --script W/script.json --align AUDIO.mp3 --out W/work/` to normalize and align every line to exact millisecond timestamps.
-- Show a crisp 1-line confirmation of total audio duration and line count, then proceed to Checkpoint 3.
+- Show a crisp 1-line confirmation of total audio duration and line count (and for Path A, also share `W/work/final_voice.mp3` so the user can listen anytime), then proceed to Checkpoint 3 once approved.
 
 ### Checkpoint 3 — 3D Cast Approval Gate (`cast_sheet.png`)
 - **PC Mode:** Build `W/scene/characters.js` in **Three.js** (`MeshToonMaterial` + crisp inverted-hull dark outlines + expressive eyes, brows, blinking, and audio-amplitude lip-sync mouth rigs).

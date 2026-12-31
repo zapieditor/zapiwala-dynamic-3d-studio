@@ -98,6 +98,13 @@ def write_wav_f32(samples, out_path, sr=48000):
         input=samples.tobytes(),
         check=True,
     )
+    # Also export a universally playable MP3 preview alongside voice.wav
+    mp3_preview = Path(out_path).with_name("final_voice.mp3")
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(out_path), "-ac", "2", "-ar", str(sr), "-c:a", "libmp3lame", "-b:a", "192k", str(mp3_preview)],
+        check=True,
+    )
+    return mp3_preview
 
 
 async def synth_line(text, voice, rate, pitch, mp3_path):
@@ -334,10 +341,10 @@ def build_elevenlabs(script_data, out_dir, api_key, model_id=None):
             cursor += dur + gap
 
     merged = np.concatenate(full_audio)
-    write_wav_f32(merged, out_dir / "voice.wav", sr=sr)
-    out_json = {"duration": round(len(merged) / sr, 3), "lines": timeline}
+    mp3_preview = write_wav_f32(merged, out_dir / "voice.wav", sr=sr)
+    out_json = {"duration": round(len(merged) / sr, 3), "playable_mp3": str(mp3_preview), "lines": timeline}
     (out_dir / "voice_timeline.json").write_text(json.dumps(out_json, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"OK: Generated {len(timeline)} ElevenLabs lines ({model}, {out_json['duration']}s) -> {out_dir / 'voice.wav'}")
+    print(f"OK: Generated {len(timeline)} ElevenLabs lines ({model}, {out_json['duration']}s) -> {mp3_preview}")
 
 
 def main():
