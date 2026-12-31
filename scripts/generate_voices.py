@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -247,16 +248,17 @@ def align_custom_audio(script_data, audio_path, out_dir):
 
 
 def build_elevenlabs(script_data, out_dir, api_key, model_id=None):
-    """Auto-generate multi-voice audio + exact word timestamps via ElevenLabs API."""
+    """Auto-generate multi-voice audio + exact word timestamps via ElevenLabs API.
+    Defaults to eleven_v4 with automatic fallback: eleven_v4 -> eleven_v3 -> eleven_multilingual_v2.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     sr = 48000
     cast = script_data.get("cast", {})
     lines = script_data["lines"]
 
-    # Auto-pick eleven_v3 when expression tags like [panicked] are present, else eleven_multilingual_v2
-    has_tags = any(re.search(r"\[[^\]]+\]", l.get("say", l["text"])) for l in lines)
-    model = model_id or ("eleven_v3" if has_tags else "eleven_multilingual_v2")
+    fallback_chain = [model_id] if model_id else ["eleven_v4", "eleven_v3", "eleven_multilingual_v2"]
+    active_model = fallback_chain[0]
 
     full_audio = [np.zeros(int(0.15 * sr), dtype=np.float32)]
     cursor = 0.15
@@ -272,19 +274,37 @@ def build_elevenlabs(script_data, out_dir, api_key, model_id=None):
             gap = float(item.get("pause_after", 0.18))
 
             url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
-            payload = json.dumps({"text": raw_text, "model_id": model}).encode("utf-8")
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "xi-api-key": api_key,
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                },
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            data = None
+            start_idx = fallback_chain.index(active_model) if active_model in fallback_chain else 0
+            last_err = None
+            for cand in fallback_chain[start_idx:]:
+                # Strip [expression] tags automatically if falling back to Multilingual v2
+                send_text = strip_expression_tags(raw_text) if cand == "eleven_multilingual_v2" else raw_text
+                payload = json.dumps({"text": send_text, "model_id": cand}).encode("utf-8")
+                req = urllib.request.Request(
+                    url,
+                    data=payload,
+                    headers={
+                        "xi-api-key": api_key,
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                    },
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    if cand != active_model:
+                        print(f"INFO: Switched ElevenLabs model to {cand} (account fallback)")
+                        active_model = cand
+                    break
+                except urllib.error.HTTPError as e:
+                    last_err = e
+                    if e.code in (400, 403, 404, 422) and cand != fallback_chain[-1]:
+                        continue
+                    raise
+            if data is None and last_err:
+                raise last_err
 
             mp3_path = Path(tmp) / f"el_{idx:03d}.mp3"
             mp3_path.write_bytes(base64.b64decode(data["audio_base64"]))
@@ -344,7 +364,7 @@ def build_elevenlabs(script_data, out_dir, api_key, model_id=None):
     mp3_preview = write_wav_f32(merged, out_dir / "voice.wav", sr=sr)
     out_json = {"duration": round(len(merged) / sr, 3), "playable_mp3": str(mp3_preview), "lines": timeline}
     (out_dir / "voice_timeline.json").write_text(json.dumps(out_json, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"OK: Generated {len(timeline)} ElevenLabs lines ({model}, {out_json['duration']}s) -> {mp3_preview}")
+    print(f"OK: Generated {len(timeline)} ElevenLabs lines ({active_model}, {out_json['duration']}s) -> {mp3_preview}")
 
 
 def main():
@@ -353,7 +373,7 @@ def main():
     p.add_argument("--out", required=True, help="Output work directory")
     p.add_argument("--align", help="Optional custom MP3/WAV to align instead of TTS")
     p.add_argument("--elevenlabs", action="store_true", help="Auto-generate via ElevenLabs API using ELEVENLABS_API_KEY")
-    p.add_argument("--model", help="Optional ElevenLabs model override (default: auto eleven_v3 / eleven_multilingual_v2)")
+    p.add_argument("--model", help="Optional ElevenLabs model override (default: eleven_v4 -> eleven_v3 -> eleven_multilingual_v2)")
     args = p.parse_args()
 
     script_data = json.loads(Path(args.script).read_text(encoding="utf-8"))

@@ -136,7 +136,7 @@ Ask two quick choices in one step:
 
 **B) Dialogue Format:**
 1. Simple Clean Dialogue — Pure spoken lines (best for Free `edge-tts` & ElevenLabs Multilingual v2)
-2. With ElevenLabs Expression Tags ★ — Adds inline emotion/delivery cues like `[panicked]`, `[whispers]`, `[shouting]`, `[laughs]`, `[gasps]`, `[sighs]` (best for ElevenLabs v3!)
+2. With ElevenLabs Expression Tags ★ — Adds inline emotion/delivery cues like `[panicked]`, `[whispers]`, `[shouting]`, `[laughs]`, `[gasps]`, `[sighs]` (best for **Eleven v4** / v3!)
 
 *(User can reply like `2, 2` or `auto` or type a custom choice.)*
 
@@ -182,8 +182,8 @@ Ask two quick choices in one step:
 
 ---
 
-### 🎙️ VERIFIED ELEVENLABS VOICE ID BANK (MULTILINGUAL v2 / v3)
-Use ONLY verified Voice IDs from this bank (all work across Hindi, Hinglish, English, Marathi, Bengali, Spanish, Arabic, Indonesian, etc. on ElevenLabs Multilingual v2 / v3). **NEVER invent or guess a Voice ID.**
+### 🎙️ VERIFIED ELEVENLABS VOICE ID BANK (ELEVEN v4 DEFAULT → v3 → v2)
+Use ONLY verified Voice IDs from this bank (all work across 90+ languages including Hindi, Hinglish, English, Marathi, Bengali, Spanish, Arabic, Indonesian, etc. on **Eleven v4**, with automatic fallback to **Eleven v3** → **Multilingual v2**). **NEVER invent or guess a Voice ID.**
 
 - **Strict 1-to-1 Voice Lock:** Assign **ONE** Voice Name + Voice ID per character for the entire story. **NEVER** change a character's voice mid-story, and **NEVER** assign the same Voice ID to two different characters.
 
@@ -224,7 +224,7 @@ Output:
 
 After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
 1. **Free Built-In Multi-Voice (`edge-tts`) ★** — 100% free, zero API key needed. Type **`voice`** to generate free neural multi-voice audio right now *(any `[expression]` tags are automatically stripped for `edge-tts` and captions)*.
-2. **Auto-Generate via ElevenLabs MCP / API Key (https://zapiwala.ai/s/ipR4S)** — Automatically synthesizes every character's exact locked Voice ID (with expression tags on `eleven_v3` or clean `eleven_multilingual_v2`) + exact word timestamps!
+2. **Auto-Generate via ElevenLabs MCP / API Key (https://zapiwala.ai/s/ipR4S)** — Automatically synthesizes every character's exact locked Voice ID using **Eleven v4 (`eleven_v4`) by default** (automatically falling back to **`eleven_v3`** → **`eleven_multilingual_v2`** if an account doesn't have v4 access) + exact word timestamps!
    - If **ElevenLabs MCP** (`elevenlabs-mcp`) is connected in this chat, call its `text_to_speech` tool per turn and stitch into `W/work/voice.wav`.
    - Or if `ELEVENLABS_API_KEY` is set (or the user pastes their key for this session), run `ELEVENLABS_API_KEY=<key> python3 scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` (never echo or save the user's API key into git/files!).
 3. **Manual ElevenLabs MP3 Upload (Best for Mobile)** — Open https://zapiwala.ai/s/ipR4S, assign each character's Voice ID above, export ONE combined MP3, and upload it here for automatic lip-sync & caption alignment.
@@ -247,8 +247,8 @@ Check once silently:
 - **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language.
   - *Offline Mobile Fallback:* If outbound network is blocked in a mobile sandbox, politely ask the user to upload their ElevenLabs/recorded MP3 (Path C).
 - **Path B (Auto-Generate via ElevenLabs MCP / API Key):**
-  - If ElevenLabs MCP is connected, synthesize each turn with the character's locked `Voice ID` via MCP, stitch into `W/work/voice.wav` + playable `W/work/final_voice.mp3`, and build `W/work/voice_timeline.json`.
-  - Otherwise run `scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` with `ELEVENLABS_API_KEY` set in the environment (auto-selects `eleven_v3` when expression tags are used, or `eleven_multilingual_v2` for clean dialogue, extracts exact word-level timestamps, and exports a universally playable `W/work/final_voice.mp3`!).
+  - If ElevenLabs MCP is connected, synthesize each turn with the character's locked `Voice ID` via MCP using **`eleven_v4`** by default (falling back to `eleven_v3` → `eleven_multilingual_v2` if unavailable on that account), stitch into `W/work/voice.wav` + playable `W/work/final_voice.mp3`, and build `W/work/voice_timeline.json`.
+  - Otherwise run `scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` with `ELEVENLABS_API_KEY` set in the environment (defaults to **`eleven_v4`** with automatic fallback **`eleven_v4` → `eleven_v3` → `eleven_multilingual_v2`**, extracts exact word-level timestamps, and exports a universally playable `W/work/final_voice.mp3`!).
   - **MANDATORY AUDIO PREVIEW GATE:** Immediately after generating audio via ElevenLabs MCP / API, present the playable `W/work/final_voice.mp3` file to the user (provide clickable `file://` link + open/reveal it on PC/Mac, or attach playable MP3 directly on Mobile) and **PAUSE before moving to Checkpoint 3**:
     > *"🎧 **Audio Preview Ready:** Listen to `final_voice.mp3` above! Reply **`approve`** to continue to Checkpoint 3 (3D Cast Review), or tell me any character's voice, line, or pacing to regenerate."*
 - **Path C (Manual User Audio — ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --script W/script.json --align AUDIO.mp3 --out W/work/` to normalize and align every line to exact millisecond timestamps.
