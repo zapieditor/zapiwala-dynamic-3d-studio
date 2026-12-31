@@ -108,22 +108,29 @@ Pacing-calibrated at **~145 spoken words per minute** across all speakers:
 ---
 
 #### STEP 5 OF 8 — 5 VIRAL STORY TOPIC IDEAS
-Pitch **5 fresh, 100% original, high-stakes story concepts** tailored to the chosen **Video Language, Country, Location Setting, and Duration**.
-For each idea show:
-- **Opening On-Screen Hook:** A punchy visual crisis + fresh curiosity hook (vary the framing naturally in the Video Language—e.g., *"10 Seconds to Choose..."*, *"Spot the Hidden Trap!"*, *"Would You Survive This?"*, *"What's the Smart Move?"*—NEVER reuse repetitive copycat templates).
-- **1-Line Arc:** Tempting reckless move → clever real-world survival/logic move → unexpected visual twist.
+Pitch **5 fresh, 100% original, ultra-high-stakes REAL-LIFE family survival / suspense dilemma concepts** tailored to the chosen **Video Language, Country, Location Setting, and Duration**.
+
+**The 4-Part Viral Topic Formula (EVERY idea MUST have all 4):**
+1. **Specific Time + Vulnerable Everyday Place:** e.g., *2:15 AM Bedroom*, *42°C Parked Car*, *Monsoon Flooded Underpass*, *Midnight Highway at 100 km/h*, *Crowded Festival Exit*.
+2. **A Loved One in Immediate Real Danger:** `Mummy`, `Papa`, `Chhota Bhai`, `Didi`, `Dadi`, or close friend — instant emotional stakes!
+3. **Counter-Intuitive Binary Choice (`Option A vs. Option B`):** Where **90% of normal people's natural instinct is DEAD WRONG** (real physics, safety, or street-smart logic!).
+4. **Genuine Life-Saving Payoff + Gripping Suspense Twist:** NO silly fantasy gimmicks or joke-prop endings (no magical clocks, no pickle-recipe jokes, no toy drones!). Every story must feel like a real emergency that could happen to the viewer's own family tonight.
+
+For each of the 5 ideas show:
+- **Opening On-Screen Hook:** `[Time/Place] + [Real Danger] — [Binary A vs. B Question]` (naturally phrased in the Video Language).
+- **1-Line Arc:** The deadly natural instinct → the counter-intuitive life-saving move → the tense twist/payoff.
 
 Mark the strongest viral hook with `★`. Add:
 - Type **`1`–`5`** to select an idea
 - Type **`more`** for 5 completely new ideas
 - Or **type your own story topic** directly
 
-**Originality & Anti-Cliché Rule (STRICT):**
-- **NEVER suggest overused/cliché topics:** Do NOT pitch kitchen gas leak / light switch, jammed elevator/lift, ATM helper, OTP/bank officer scam call, stray dogs chasing a scooter, running after a last train, fake highway accident, locked bathroom/terrace door, or wrong delivery parcel.
-- **ALWAYS invent fresh, visually cinematic 3D scenarios** drawn from diverse original categories matched to the user's Step 3 setting:
-  - *Nature & Physics Traps:* sudden riverbed flash flood, steaming car radiator cap on a hill pass, swaying rope bridge in wind, beehive swarm in an orchard, leaking rowboat in fog, quicksand/silt bank, runaway loaded cart on a slope, lightning-prone metal watchtower.
-  - *Everyday Mystery & Mind-Games:* swapped suitcase at a busy terminal, mysterious brass trunk in an old storeroom, strange GPS shortcut onto an unfinished bridge, glowing trail in a misty forest, ticking heirloom clock hiding a secret, eerie bell ringing in a closed schoolhouse.
-  - *High-Stakes Comedy-Suspense:* wedding ring slipping toward a street grate, runaway drone carrying house keys across rooftops, accidental live-mic broadcast at a town gathering, trapped pet on a narrow ledge during a storm.
+**Originality & Anti-Copycat Rule (STRICT):**
+- **NEVER reuse already-viral/copied topics:** Do NOT pitch kitchen gas leak/light switch, electric water-rod Mummy pull, kadhai oil fire, flyover brake fail, 2 AM highway car breakdown, 11 PM scooty stalker, jammed elevator/lift, train chain pull, choking, stray dogs/dog bite, bathroom gas geyser, road rage pepper spray, or OTP bank officer.
+- **ALWAYS invent fresh, high-adrenaline REAL-LIFE dilemmas** matched to the user's Step 3 setting:
+  - *Home & Hidden Appliance Hazards:* Swelling/hissing lithium phone battery on bedsheet at 2 AM (water causes explosion!), jammed bulging pressure cooker on high flame, sparking MCB in a flooded monsoon hallway, closed-room winter coal-heater/CO trap, child accidentally locked in a 42°C parked car.
+  - *Road & Night-Transit Real Panic:* Car sinking in a flooded underpass (door pressure lock vs. immediate window escape), sudden tire blowout at 100 km/h (slamming brakes flips car!), eggs/mud thrown on windshield at night on an empty road (wipers turn it milky opaque!), steaming car radiator cap on a hill pass, suspicious fake-uniform meter-reader knocking when elders/kids are alone.
+  - *Weather, Nature & Crowd Survival:* Lightning storm in an open field (tall tree vs. metal car), sudden dam-release flash flood in a dry riverbed, crowd crush/stampede at a station exit (never bend for a dropped phone!), hidden open manhole under knee-deep rainwater, fake-accident hospital-advance panic phone call at midnight.
 
 ---
 
@@ -162,15 +169,15 @@ Ask: *"Enter your YouTube / Instagram Channel Name so we can weave your brand na
 ### 🎬 Storytelling & Retention Architecture
 
 #### Short-Form Stories (≤ 90 seconds)
-1. **0–2s Cold Crisis Open:** Danger is already happening. Someone is seconds away from a tempting mistake. Zero greetings or intros.
-2. **2–6s Urgent Warning:** A second character reacts immediately with one sharp, believable reason to stop.
-3. **Overconfidence Beat:** Character 1 laughs it off with a memorable cocky 1-liner (callback later).
-4. **Human/Comedy Beat:** A third character adds a grounded, funny or anxious detail.
-5. **Smart Choice + Real Detail:** Show the right move backed by one true practical/safety fact (if unsure of a fact, omit it).
-6. **Wrong Move + Silent Escalation:** They do it anyway; insert a 1–2s visual-only beat (tension meter + SFX, no dialogue).
-7. **Live Tension Meter:** Weave a changing metric into dialogue at least twice (battery %, gas level, water depth, floors, seconds left).
-8. **Team Save + Funny/Painful Cost:** Everyone acts together; nobody is seriously hurt, but something else breaks/gets ruined.
-9. **Callback + Final Twist:** One quiet beat → throw Character 1's boast back at them → end on a crisp twist and cut immediately.
+1. **0–2s Cold Crisis Open:** Danger is ALREADY happening to a family member. Someone is 1 second away from the deadly natural instinct. Zero greetings or intros.
+2. **2–6s Urgent Warning:** A second family member yells `"NAHI!"` / `"STOP!"` with one sharp, realistic reason.
+3. **Overconfidence Beat:** Character 1 brushes it off with a stubborn, relatable 1-liner (`"Arey kuch nahi hota..."` — saved for callback!).
+4. **Human/Emotional Beat:** A third family member adds a tense or relatable personal stake that grounds the family bond.
+5. **The Counter-Intuitive Life-Saving Fact:** Reveal the TRUE real-world survival/physics move (must be 100% factually accurate — if unsure of a fact, omit it).
+6. **Wrong Instinct + Silent Escalation:** Character 1 tries the wrong move anyway; insert a **1.2–1.8s silent visual-only beat** (danger meter spikes to critical + creak/siren/spark SFX, zero dialogue).
+7. **Live Tension / Distance Meter:** Weave a changing real-world metric into dialogue at least twice (`4 KM`, `WATER 6 INCH`, `TEMP 46°C`, `15 SECONDS LEFT`).
+8. **Split-Second Family Save:** Everyone acts together using the smart survival move; nobody is hurt, though one object gets dramatically damaged/sacrificed.
+9. **Callback + Spine-Tingling / Clever Final Twist:** One quiet beat → throw Character 1's boast back → land a sharp, realistic twist (or Part 2 cliffhanger) and **cut hard within 0.4s of the last word**.
 
 #### Long-Form Stories (3–15 minutes)
 - Same tight-knit cast across **5–10 connected scenes** in the chosen setting.
