@@ -255,7 +255,7 @@ Check once silently:
 - Show a crisp 1-line confirmation of total audio duration and line count (and for Path A, also share `W/work/final_voice.mp3` so the user can listen anytime), then proceed to Checkpoint 3 once approved.
 
 ### Checkpoint 3 — 3D Cast Approval Gate (`cast_sheet.png`)
-- **PC Mode:** Build `W/scene/characters.js` in **Three.js** (`MeshToonMaterial` + crisp inverted-hull dark outlines + expressive eyes, brows, blinking, and audio-amplitude lip-sync mouth rigs).
+- **PC Mode (MANDATORY HIGH-CRAFT ENGINE):** Always import and use the prebuilt studio library **`engine/zapi_studio_3d.js`** (`createZapiCharacter`, `setupCinematicLights`, `toonMat`, `withOutline`, `makePatternTexture`) with Three.js (`ACESFilmicToneMapping`, `antialias: true`, `48×36` sculpted heads, smooth `LatheGeometry` torsos, **real 5-finger articulated hands**, canvas-textured eyes with catchlights, layered volumetric hair, and procedural fabric/tile/wood textures). **STRICT BAN:** Never use `flatShading: true`, low-poly faceted spheres, boxy torsos, or ball mittens!
 - **Mobile/Cloud Mode:** Define `cast` in `W/scene.json` and run `python3 scripts/mobile_3d_renderer.py --scene W/scene.json --mode cast --out W/work/cast_sheet.png`.
 - Inspect `W/work/cast_sheet.png` visually (`read_file`), fix any obvious glitches yourself, and **show `cast_sheet.png` to the user and pause**:
   > *"⚡ **Checkpoint 3 — 3D Cast Review:** Reply **`approve`** to lock this cast, or tell me any character's outfit, hair, or colors to tweak!"*
@@ -267,12 +267,12 @@ Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/s
 1. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook Card on screen.
 2. **Cut Every 1.5–3.5 Seconds:** Change shot size (`ECU`, `CU`, `MCU`, `MS`, `WS`, `OTS`) or camera angle (`low`, `high`, `dolly-in`, `orbit`, `handheld shake`) on every cut. Never hold a static shot > 4 seconds.
 3. **Active Character Blocking:** Characters point, grab, turn heads, lean, run, hold props (phone, torch, parcel, keys, lantern), sweat, or recoil—never frozen statues.
-4. **Word-Locked Cuts & HUD:** Lock every shot transition, HUD popup, and caption highlight directly to `voice_timeline.json` timestamps:
-   - **Hook Card** (0–2.5s): Crisp white situation line + high-contrast yellow decision question.
-   - **Decision Split Card** (during dilemma): Highlights Option A vs Option B with animated X / checkmark reveals.
-   - **Live Tension Meter** (top/side corner): Animated progress bar / numeric counter synced to dialogue milestones.
-   - **Rule / Fact Card** (optional, verified facts only) & **Share CTA Card** (final beat).
-   - **Word-Synced Captions:** Large, mobile-safe, high-contrast bold text with active-word highlight—never covering character eyes/faces.
+4. **Word-Locked Cuts & Editorial Broadcast HUD:** Lock every shot transition, HUD popup, and caption highlight directly to `voice_timeline.json` timestamps:
+   - **Hook Card** (0–2.5s): Crisp bold floating uppercase text with thick dark outline (white situation line + golden-yellow decision question — NO heavy boxy banner blocking faces).
+   - **Decision Card** (during dilemma): Clean white rounded card with thin black border, yellow text highlight, animated red strikethrough `✗`, and green `✓` reveal.
+   - **Live Tension Meter** (top-right corner): Compact dark pill with glowing colored progress dots/bar (`GAS`, `WATER`, `TIMER`, etc.).
+   - **Rule / Fact Card** (clean white card below decision card, verified facts only) & **Share CTA Card** (final beat).
+   - **Floating Outlined Subtitles (NO black rectangle bar!):** Clean, bold floating text with thick dark stroke (`Speaker:` in character accent color + white dialogue + active spoken word highlighted in warm gold `#FACC15`), placed cleanly in the lower third without covering character faces.
 
 Capture 1 representative frame from **every shot** into `W/work/shot_sheet.png` (`python3 scripts/mobile_3d_renderer.py --scene W/scene.json --timeline W/work/voice_timeline.json --mode sheet --out W/work/shot_sheet.png` in Mobile Mode, or Puppeteer contact sheet in PC Mode), inspect it visually (`read_file`), and **show `shot_sheet.png` to the user and pause**:
 > *"⚡ **Checkpoint 4 — Storyboard & HUD Review:** Reply **`approve`** to move to sound & final render, or tell me any shot number, camera angle, lighting, or HUD text to adjust!"*

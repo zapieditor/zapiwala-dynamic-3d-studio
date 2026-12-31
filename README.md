@@ -25,8 +25,10 @@ zapiwala-dynamic-3d-studio/
 ├── SKILL.md                    # Merged Master Prompt + Dual-Engine 3D Video Skill
 ├── README.md                   # Documentation & quick install
 ├── LICENSE                     # MIT License
+├── engine/
+│   └── zapi_studio_3d.js       # High-craft Three.js 3D Toon Studio library (5-finger hands, smooth sculpted heads, expressive eyes)
 └── scripts/
-    ├── generate_voices.py      # Free multilingual multi-voice edge-tts + offline MP3 aligner
+    ├── generate_voices.py      # Free multilingual edge-tts + ElevenLabs v4/v3/v2 API + offline MP3 aligner
     ├── mix_audio.py            # Broadcast -14 LUFS music + procedural SFX mixer
     └── mobile_3d_renderer.py   # Pure-Python 3D toon renderer (works on Claude Mobile / CPU)
 ```
