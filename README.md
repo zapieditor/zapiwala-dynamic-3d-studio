@@ -24,10 +24,11 @@ An original, all-in-one AI skill by **Zapiwala AI** that merges a **Dynamic 7-St
 ```text
 zapiwala-dynamic-3d-studio/
 ├── SKILL.md                    # Merged Master Prompt + Dual-Engine 3D Video Skill
+├── STYLE_BIBLE_100.md          # 100-Point Production Style Bible (sizing %, lighting, camera, HUD, audio)
 ├── README.md                   # Documentation & quick install
 ├── LICENSE                     # MIT License
 ├── engine/
-│   └── zapi_studio_3d.js       # High-craft Three.js 3D Toon Studio library (5-finger hands, smooth sculpted heads, expressive eyes)
+│   └── zapi_studio_3d.js       # Dynamic Vector-Face & Soft Painterly 3D Toon Studio engine
 └── scripts/
     ├── generate_voices.py      # Free multilingual edge-tts + ElevenLabs v4/v3/v2 API + offline MP3 aligner
     ├── mix_audio.py            # Broadcast -14 LUFS music + procedural SFX mixer

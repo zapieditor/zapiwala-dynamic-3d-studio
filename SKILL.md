@@ -270,11 +270,13 @@ Check once silently:
 ### Checkpoint 4 — Storyboard, Camera & HUD Approval Gate (`shot_sheet.png`)
 Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/scene.json` (Mobile) matching the Step 3 **Country & Location Setting**.
 
-**Mandatory Cinematography, Lighting & Retention Rules:**
-1. **Warm Amber Key vs. Deep Indigo Shadow Lighting:** Always use `setupCinematicLights(scene, 'night_amber' | 'indoor_warm' | 'car_interior' | 'day')` + `addLightShaft()` volumetric beams + practical glowing props (`createPhoneProp()`, `createSignboard()`, warm lamp halos) so faces glow warmly against rich, atmospheric backgrounds.
-2. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook or Time/Location Pill on screen.
-3. **Cut Every 1.5–3.5 Seconds + Cinema-Smooth Camera + Mandatory Prop/Hand Insert Shots:**
-   - Alternate shot sizes (`ECU`, `CU`, `MCU`, `MS`, `WS`, `OTS`) and include an **Extreme Close-Up Hand/Prop Insert Shot every 3–4 cuts** (e.g., 5-finger hand reaching for a switch/latch, glowing GPS/phone screen, car lock pin, meter/oar/object). Never hold a static shot > 4 seconds.
+**Mandatory 100-Point Style Bible & Cinematography Rules (STRICT COMPLIANCE):**
+Always read and follow **`STYLE_BIBLE_100.md`** in this skill folder! Key enforced ratios & rules:
+1. **Character-to-Frame % Sizing (`9:16`):** Close-Ups (`CU`) = head + shoulders fill **55%–68% of frame height** (head **28%–36% of width**); Two-Shots (`MS`) = **72%–85% width, 58%–75% height**; Wide Shots (`WS`) = **38%–52% height**; Prop/Hand `ECU` = **35%–55% of frame area**. Keep eyes in **28%–48% from top**, headroom **8%–16%**, and bottom safe margin **≥ 18%** for Shorts UI!
+2. **Warm Amber Key vs. Deep Indigo Shadow Lighting:** Always use `setupCinematicLights(scene, 'night_amber' | 'indoor_warm' | 'car_interior' | 'day')` + `addLightShaft()` volumetric beams + practical glowing props (`createPhoneProp()`, `createSignboard()`, warm lamp halos) + soft matte skin (`roughness: 0.78`) so faces glow warmly against rich atmospheric backgrounds.
+3. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook or Time/Location Pill on screen.
+4. **Cut Every 1.5–3.5 Seconds (`18–24` cuts/min) + Cinema-Smooth Camera + Mandatory Prop/Hand Insert Shots:**
+   - Alternate shot sizes (`WS → ECU Prop → CU → MS → OTS → ECU Hand`), use `36°–44°` portrait FOV, and include an **Extreme Close-Up Hand/Prop Insert Shot every 3–4 cuts** plus at least one **POV / reflection insert**. Never hold a static shot > 3.5 seconds.
    - **STRICT CINEMA-SMOOTH CAMERA RULE (ZERO CONTINUOUS SHAKE!):** NEVER apply continuous high-frequency camera shake (e.g., `Math.sin(t * 20) * shake` is strictly banned — it causes nausea/vibration!). Use silky-smooth eased dollies, slow push-ins, or gentle pans (`smoothstep`), with at most subtle slow breathing (`≤ 0.003m` at `1.2 rad/s` on wide/medium shots, `0` on ECUs). Impact shake is allowed ONLY as a brief decaying impulse (`0.25–0.35s`, `Math.exp(-dt * 9.5)`) locked to an actual physical crash/burst SFX!
 4. **Active Character Blocking, Rich 3D Props & Organic Channel Branding:**
    - Characters grab wrists, hold glowing phones, wear helmets/glasses/mufflers/bangles, point, lean out of doorframes/car windows, or recoil—never frozen talking heads.
