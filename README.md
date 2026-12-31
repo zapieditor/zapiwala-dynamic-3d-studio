@@ -2,7 +2,7 @@
 
 An original, all-in-one AI skill by **Zapiwala AI** that merges a **Dynamic 7-Step Multilingual Script Wizard** with a **Full Procedural 3D Toon Video Engine** (Three.js + Headless Chrome + Free Multilingual Neural `edge-tts` + `-14 LUFS` Procedural SFX/Music).
 
-## ✨ What It Does
+## ✨ What It Does (Works on BOTH Mobile & PC!)
 1. **Dynamic 7-Step Script Engine:**
    - **Step 1:** Preferred Chat Language (switches the entire chat dynamically)
    - **Step 2:** Video Language (dynamically suggested based on Step 1 + Custom)
@@ -11,24 +11,21 @@ An original, all-in-one AI skill by **Zapiwala AI** that merges a **Dynamic 7-St
    - **Step 5:** 5 Viral Story Topic Ideas (`more` for 5 new ideas or Custom)
    - **Step 6:** Voice Setting (Single Narrator, Multi-Voice Cast, or Custom)
    - **Step 7:** Aspect Ratio (`9:16`, `16:9`, `1:1`, or Custom)
-2. **End-to-End 3D Toon Video Studio:**
-   - Type **`render`** (or upload your own ElevenLabs MP3) to automatically generate:
-     - Free multilingual neural multi-voice audio (`edge-tts`) with exact word timestamps
-     - Procedural 3D toon characters & environments in Three.js (`MeshToonMaterial` + outlines + lip-sync)
-     - Interactive HUD cards (Hook, Decision Split, Live Tension Meter, Rule Card, Share Card) & word-synced captions
-     - Automated Cast & Shot Contact Sheet Visual QA
-     - Broadcast-mastered `-14 LUFS` audio with procedural tension music & crisp SFX
-     - Finished 1080p MP4
+2. **Dual-Engine 3D Toon Video Studio (Auto-Detects Mobile vs. PC):**
+   - **PC / Mac Mode:** Three.js WebGL + Headless Chrome + free multilingual neural `edge-tts`
+   - **Mobile / Cloud Mode:** 100% Pure-Python 3D Toon Renderer (`scripts/mobile_3d_renderer.py` — zero Chrome, zero GPU, zero C compiler needed) + offline MP3 alignment or `edge-tts`
+   - Interactive HUD cards (Hook, Live Tension Meter), word-synced captions, Automated Cast & Shot Contact Sheet QA, and broadcast `-14 LUFS` procedural SFX/music!
 
 ## 📁 Repository Structure
 ```text
 zapiwala-dynamic-3d-studio/
-├── SKILL.md                  # Merged Master Prompt + 3D Video Production Skill
-├── README.md                 # Documentation & quick install
-├── LICENSE                   # MIT License
+├── SKILL.md                    # Merged Master Prompt + Dual-Engine 3D Video Skill
+├── README.md                   # Documentation & quick install
+├── LICENSE                     # MIT License
 └── scripts/
-    ├── generate_voices.py    # Free multilingual multi-voice edge-tts + custom MP3 aligner
-    └── mix_audio.py          # Broadcast -14 LUFS music + procedural SFX mixer
+    ├── generate_voices.py      # Free multilingual multi-voice edge-tts + offline MP3 aligner
+    ├── mix_audio.py            # Broadcast -14 LUFS music + procedural SFX mixer
+    └── mobile_3d_renderer.py   # Pure-Python 3D toon renderer (works on Claude Mobile / CPU)
 ```
 
 ## 🚀 Quick Install (Claude Code / Google Antigravity)
