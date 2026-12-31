@@ -173,7 +173,7 @@ Ask two quick choices in one step:
 - **Full-Circle Closing Line:** Flip the meaning of the opening line.
 
 #### Universal Writing & Safety Standards
-- **Culturally Authentic, Fresh Cast Every Time (STRICT):** 3–5 distinct characters with fresh names, personalities, and recognizable outfits/colors matched specifically to the chosen **Step 2 Video Language + Step 3 Country/Region**:
+- **Culturally Authentic, Fresh Cast Every Time (STRICT):** 3–5 distinct characters with fresh names, **natural skin tones matched to the chosen Country & Region** (using `SKIN_PALETTES` in `engine/zapi_studio_3d.js` — e.g. India/South Asia warm wheatish-to-brown `#f0be96`–`#b07046`, Middle East `#ecc09a`–`#b5784f`, East Asia `#f6d4bc`–`#d29b75`, USA/UK diverse `#f5cfb8`–`#7a492a`, Latin America `#efc19b`–`#ad7048`, Africa `#9c623c`–`#542d16` — always lit warmly so faces never look muddy/dark!), personalities, and recognizable outfits/colors matched specifically to the chosen **Step 2 Video Language + Step 3 Country/Region**:
   - *Examples by region:* North India (Vikram, Kavya, Dev, Nisha, Harsh), Maharashtra/Marathi (Omkar, Snehal, Sagar, Tanvi), Bengal/Bengali (Sourav, Ritika, Anirban, Diya), South India (Karthik, Ananya, Siddharth, Divya), USA/UK (Jake, Maya, Owen, Clara), Mexico/Spain (Mateo, Sofia, Diego, Elena), UAE/Arabic (Tariq, Layla, Omar, Nadia), Indonesia (Bima, Sari, Rizky, Putri).
   - **NEVER reuse generic overused AI names** (do NOT default to *Rohan, Meera, Chotu, Golu, Rahul, Priya, Amit, Kabir, Naina*). Every story gets brand-new names that fit the exact country and language.
 - **Visual Action Dialogue:** Short spoken lines (3–12 words). Every line triggers visible 3D camera action—never describe what is already on screen.

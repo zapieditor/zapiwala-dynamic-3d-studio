@@ -206,6 +206,17 @@ function makeEyeTexture(irisHex = '#5c3818', mood = 'normal', blink = false) {
   }, 1, 1);
 }
 
+export const SKIN_PALETTES = {
+  india: ['#f0be96', '#e6ad82', '#d89a6e', '#c68458', '#b07046'],
+  south_asia: ['#f0be96', '#e6ad82', '#d89a6e', '#c68458', '#b07046'],
+  usa_uk: ['#f5cfb8', '#eab896', '#d69972', '#a86b44', '#7a492a'],
+  middle_east: ['#ecc09a', '#dfa87e', '#cc9066', '#b5784f'],
+  southeast_asia: ['#eab88f', '#dba276', '#c88c60', '#b2754c'],
+  latin_america: ['#efc19b', '#e0a97f', '#cb8f64', '#ad7048'],
+  east_asia: ['#f6d4bc', '#edc2a2', '#e1ae8a', '#d29b75'],
+  africa: ['#9c623c', '#824d2c', '#6a3c20', '#542d16'],
+};
+
 /**
  * High-Craft Procedural 3D Toon Character Builder
  */
@@ -215,7 +226,9 @@ export function createZapiCharacter(spec = {}) {
   const scaleH = (spec.height ?? 1.68) / 1.68;
   root.scale.setScalar(scaleH);
 
-  const skinMat = toonMat(spec.skin ?? '#d89562', { roughness: 0.52 });
+  const regionPalette = SKIN_PALETTES[spec.region ?? 'india'] || SKIN_PALETTES.india;
+  const defaultSkin = regionPalette[spec.skinIndex ?? 1] || regionPalette[0];
+  const skinMat = toonMat(spec.skin ?? defaultSkin, { roughness: 0.48 });
   const hairTex = makePatternTexture('hair', spec.hairColor ?? '#241712', '#3a241b', 2);
   const hairMat = toonMat(spec.hairColor ?? '#241712', { map: hairTex, roughness: 0.65 });
   const topTex = spec.pattern ? makePatternTexture(spec.pattern, spec.c1 ?? '#1d74d8', spec.c3 ?? '#facc15', 3) : null;
