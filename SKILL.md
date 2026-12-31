@@ -302,11 +302,13 @@ Capture 1 representative frame from **every shot** into `W/work/shot_sheet.png` 
 
 ### Checkpoint 5 — Sound Design, Final Render & Viral Export Pack
 Before rendering the final MP4, ask the user two quick choices in one message:
-1. **Background Music Mood:** `1. Tension ★` | `2. Chase` | `3. Mystery` | `4. None`
+1. **Background Music & SFX:** `1. Yes — Auto-Match BGM & SFX to Story ★` | `2. No — Voiceover Only (Clean)`
 2. **Export Quality:** `1. 1080p Full HD ★` *(best for PC)* | `2. 720p Fast` *(best for Mobile/quick turnaround)*
 
 Once confirmed:
-1. Run `scripts/mix_audio.py` to master dialogue + ducked mood music + crisp event-locked SFX (`whoosh`, `sting`, `boom`, `heartbeat`, `click`, `ding` — **zero annoying typewriter beds**) to **-14 LUFS** stereo AAC (`48 kHz`).
+1. Run `scripts/mix_audio.py` to master to **-14 LUFS** stereo AAC (`48 kHz`):
+   - **If Yes:** Automatically pick the best-fitting BGM mood (`tension` / `chase` / `mystery`) and event-locked SFX (`whoosh`, `sting`, `boom`, `heartbeat`, `click`, `ding` — **zero annoying typewriter beds**) based on the script's genre & visual beats, with smooth speech ducking.
+   - **If No:** Master clean `-14 LUFS` voiceover only (`--mood none`, no SFX events).
 2. Render deterministic 30fps frames and mux with FFmpeg (`libx264`, `crf 19`, `yuv420p`, `+faststart`) into `W/<seo-title>.mp4`.
 3. Extract 6 final QA frames across the video (`0s`, `20%`, `40%`, `60%`, `80%`, `end`) and inspect visually.
 4. Auto-reveal the finished MP4 in Finder/Explorer on PC/Mac (`open -R` / `explorer /select,`), or present the downloadable MP4 directly in chat on Mobile.

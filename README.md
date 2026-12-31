@@ -17,7 +17,7 @@ An original, all-in-one AI skill by **Zapiwala AI** that merges a **Dynamic 7-St
    - **Checkpoint 2:** Multi-Voice Audio Studio (Free multilingual neural `edge-tts` OR Pro ElevenLabs/custom MP3 alignment)
    - **Checkpoint 3:** 3D Cast Approval (`cast_sheet.png` review & live outfit/color tweaks)
    - **Checkpoint 4:** Storyboard & HUD Review (`shot_sheet.png` camera, lighting & Hook/Meter check)
-   - **Checkpoint 5:** Mood Music (`tension`/`chase`/`mystery`/`none`), `-14 LUFS` SFX, 1080p/720p Render & Viral Export Pack
+   - **Checkpoint 5:** BGM & SFX (`Yes — Auto-Matched to Story` vs. `Voiceover Only`), `-14 LUFS` Mastering, 1080p/720p Render & Viral Export Pack
    - **PC / Mac Mode:** Three.js WebGL + Headless Chrome | **Mobile / Cloud Mode:** Pure-Python 3D Toon Renderer (`scripts/mobile_3d_renderer.py` — zero Chrome, zero GPU, zero C compiler needed)
 
 ## 📁 Repository Structure
