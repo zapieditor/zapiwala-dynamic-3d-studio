@@ -407,19 +407,26 @@ export function createZapiCharacter(spec = {}) {
     headGroup.add(bindi);
   }
 
-  // Expressive Lip-Sync Mouth (soft curved lips + clean dark interior + subtle teeth)
+  // Expressive Unified Lip-Sync Mouth (animated lips + inner cavity + upper teeth + tongue)
   const mouthGroup = new THREE.Group();
   mouthGroup.position.set(0, -0.105, 0.204);
-  const lipColor = spec.lipColor ?? (spec.bindi || spec.earrings ? '#c24a42' : '#9c4e3e');
-  const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 12, 24), toonMat(lipColor, { roughness: 0.42 }));
-  lipRing.scale.set(1.12, 0.55, 0.45);
+  const lipColor = spec.lipColor ?? (spec.bindi || spec.earrings ? '#c44b45' : '#994b3c');
+  const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0085, 12, 24), toonMat(lipColor, { roughness: 0.42 }));
+  lipRing.scale.set(1.15, 0.20, 0.45);
   mouthGroup.add(lipRing);
-  const mouthInner = new THREE.Mesh(new THREE.SphereGeometry(0.035, 20, 16), toonMat('#3a0d16', { roughness: 0.85 }));
-  mouthInner.scale.set(1.08, 0.42, 0.30);
+  const mouthInner = new THREE.Mesh(new THREE.SphereGeometry(0.031, 20, 16), toonMat('#380b14', { roughness: 0.85 }));
+  mouthInner.scale.set(1.08, 0.14, 0.28);
+  mouthInner.position.z = -0.002;
   mouthGroup.add(mouthInner);
-  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.013, 0.010), toonMat('#f8fafc', { roughness: 0.25 }));
-  teeth.position.set(0, 0.010, 0.011);
+  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.010, 0.008), toonMat('#f8fafc', { roughness: 0.25 }));
+  teeth.position.set(0, 0.014, 0.006);
+  teeth.visible = false;
   mouthGroup.add(teeth);
+  const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), toonMat('#d96b75', { roughness: 0.5 }));
+  tongue.scale.set(1.1, 0.45, 0.4);
+  tongue.position.set(0, -0.015, 0.004);
+  tongue.visible = false;
+  mouthGroup.add(tongue);
   headGroup.add(mouthGroup);
 
   // Layered Volumetric Hair (clean hairline ABOVE forehead & eyebrows!)
@@ -493,9 +500,18 @@ export function createZapiCharacter(spec = {}) {
 
     // Breathing
     root.position.y = (opts.y ?? 0) + Math.sin(t * 2.8) * 0.008;
-    // Lip-sync mouth scale
-    mouthInner.scale.y = 0.22 + mouthOpen * 0.95 + (mood === 'shock' ? 0.55 : 0);
-    teeth.visible = mouthInner.scale.y > 0.35;
+    // Unified viseme lip-sync (lips + cavity move together cleanly; closed mouth when silent)
+    const m = mouthOpen < 0.08 ? 0 : Math.min(1.0, mouthOpen);
+    const open = Math.min(1.05, m * 0.92 + (mood === 'shock' ? 0.55 : 0));
+    const wScale = 1.18 - open * 0.26;
+    const hScale = 0.14 + open * 0.88;
+    lipRing.scale.set(wScale, Math.max(0.16, hScale), 0.45);
+    mouthInner.scale.set(wScale * 0.94, Math.max(0.08, hScale * 0.90), 0.28);
+    mouthInner.visible = open > 0.06;
+    teeth.visible = open > 0.28;
+    teeth.position.y = 0.008 + open * 0.014;
+    tongue.visible = open > 0.42;
+    tongue.position.y = -0.008 - open * 0.012;
 
     // Eyebrows by mood
     brows.forEach((br, idx) => {
