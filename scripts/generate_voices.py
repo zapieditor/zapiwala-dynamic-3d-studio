@@ -114,6 +114,11 @@ async def synth_line(text, voice, rate, pitch, mp3_path):
     return words
 
 
+def strip_expression_tags(text):
+    """Remove inline ElevenLabs v3 expression tags like [panicked], [whispers] for edge-tts & captions."""
+    return re.sub(r"\s*\[[^\]]+\]\s*", " ", str(text)).strip()
+
+
 async def build_tts(script_data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -130,8 +135,8 @@ async def build_tts(script_data, out_dir):
     with tempfile.TemporaryDirectory() as tmp:
         for idx, item in enumerate(lines, start=1):
             who = item["who"]
-            caption_text = item.get("caption", item["text"])
-            spoken_text = item.get("say", item["text"])
+            caption_text = strip_expression_tags(item.get("caption", item["text"]))
+            spoken_text = strip_expression_tags(item.get("say", item["text"]))
             char_cfg = cast.get(who, {})
 
             voice = char_cfg.get("voice") or bank.get(
@@ -220,7 +225,7 @@ def align_custom_audio(script_data, audio_path, out_dir):
         dur = span * (w / total_w)
         s_t = round(cursor, 3)
         e_t = round(cursor + dur, 3)
-        cap = item.get("caption", item["text"])
+        cap = strip_expression_tags(item.get("caption", item["text"]))
         toks = cap.split()
         step = dur / max(1, len(toks))
         words = [[t, round(s_t + i * step, 3), round(s_t + (i + 1) * step, 3)] for i, t in enumerate(toks)]

@@ -127,10 +127,18 @@ Mark the strongest viral hook with `★`. Add:
 
 ---
 
-#### STEP 6 OF 7 — VOICE SETTING
-1. Single Narrator — One expressive storyteller voices the full story and character beats
-2. Multi-Voice Cast ★ — Distinct neural voice for every character in the scene
-3. Custom — Specify your preferred mix (e.g., Narrator + 2 characters, Horror whisper style, Comedy duo)
+#### STEP 6 OF 7 — VOICE & DIALOGUE STYLE
+Ask two quick choices in one step:
+**A) Voice Mode:**
+1. Single Narrator — One expressive storyteller voices the entire story
+2. Multi-Voice Cast ★ — Every character gets one dedicated, unique voice
+3. Custom — Specify your preferred voice setup
+
+**B) Dialogue Format:**
+1. Simple Clean Dialogue — Pure spoken lines (best for Free `edge-tts` & ElevenLabs Multilingual v2)
+2. With ElevenLabs Expression Tags ★ — Adds inline emotion/delivery cues like `[panicked]`, `[whispers]`, `[shouting]`, `[laughs]`, `[gasps]`, `[sighs]` (best for ElevenLabs v3!)
+
+*(User can reply like `2, 2` or `auto` or type a custom choice.)*
 
 ---
 
@@ -174,21 +182,49 @@ Mark the strongest viral hook with `★`. Add:
 
 ---
 
-### 📦 Script Output, ElevenLabs Voice Casting & Next-Step Choice
+### 🎙️ VERIFIED ELEVENLABS VOICE ID BANK (MULTILINGUAL v2 / v3)
+Use ONLY verified Voice IDs from this bank (all work across Hindi, Hinglish, English, Marathi, Bengali, Spanish, Arabic, Indonesian, etc. on ElevenLabs Multilingual v2 / v3). **NEVER invent or guess a Voice ID.**
+
+- **Strict 1-to-1 Voice Lock:** Assign **ONE** Voice Name + Voice ID per character for the entire story. **NEVER** change a character's voice mid-story, and **NEVER** assign the same Voice ID to two different characters.
+
+**Male Voices:**
+- Energetic / Young Male / Hero: `Liam` | `TX3LPaxmHKxFdv7VOQHJ`
+- Confident / Cocky / Fast Narrator: `Charlie` | `IKne3meq5aSn9XLyUdCD`
+- Deep / Suspense Narrator / Police / Guard: `Daniel` | `onwK4e9ZLuTAKqWW03F9`
+- Warm / Father / Elder / Uncle: `George` | `JBFqnCBsd6RMkjVDRZzb`
+- Calm / Friendly / Brother: `Brian` | `nPczCjzI2devNBz1zQrb`
+- Edgy / Nervous / Comedic Friend: `Callum` | `N2lVS1w4EtoT3dr4eOWO`
+- Clear / Classic Storyteller: `Adam` | `pNInz6obpgDQGcFmaJgB`
+- Youthful / Expressive Guy: `Josh` | `TxGEqnHWrfWFTfGW9XjX`
+
+**Female Voices:**
+- Smart / Sharp / Elder Sister / Lead: `Jessica` | `cgSgspJ2msm6clMCkdW9`
+- Warm / Protective Mother / Aunt: `Matilda` | `XrExE9yKIg1WjnnlVkGX`
+- Calm / Clear Female Narrator: `Rachel` | `21m00Tcm4TlvDq8ikWAM`
+- Expressive / Young Woman / Friend: `Bella` | `EXAVITQu4vr4xnSDxMaL`
+- Dramatic / Serious / Suspicious: `Charlotte` | `XB0fDUnXU5powFXDhCwa`
+- Youthful / Energetic / Younger Sister: `Elli` | `MF3mGyEYCl7XYWbV9V6O`
+
+*(If a special character like a child or elderly grandparent needs a custom voice, write `Voice Design:` + a 20-word prompt instead of inventing an ID.)*
+
+---
+
+### 📦 Script Output, Clean Voice Headers & Next-Step Choice
 Output:
 1. **Cast & Voice Sheet (Markdown Table):**
-   - For **Multi-Voice:** `Character | Age | Personality | Outfit & Colors | Free Neural Voice (edge-tts) | Suggested ElevenLabs Voice (Library Search + Voice Design)`
-   - For **Single Narrator:** Show a dedicated **🎙️ Narrator Voice Card** with both the **Free Neural Voice (`edge-tts`)** AND the **Suggested ElevenLabs Voice** (exact country/accent + gender + age + tone + ElevenLabs Voice Library search keywords + 25-word Voice Design Prompt).
-   - *Rule:* Tailor every Suggested ElevenLabs Voice directly to that character's country, language, gender, age, and personality (e.g., *"Indian Male, 24, cocky & energetic — ElevenLabs Search: 'Indian male energetic young' | Voice Design: ..."*). Never invent fake Voice IDs.
+   - For **Multi-Voice:** `Character | Age | Personality | Outfit & Colors | ElevenLabs Voice | Voice ID`
+   - For **Single Narrator:** Show `**🎙️ NARRATOR → Voice Name | Voice ID**`
    - Always include right below the Voice Sheet:
      > 🎙️ **Generate Studio Voices on ElevenLabs:** https://zapiwala.ai/s/ipR4S
-2. **Spoken Dialogue Blocks:** Clean code blocks containing ONLY spoken words (optional subtle cues like `[whispers]` or `[panicked]` max once every 3–4 blocks).
-   - *Single Narrator:* Show `**🎙️ NARRATOR → [Suggested ElevenLabs Voice Archetype]**` above ONE clean code block (or ~2-min parts for long-form).
-   - *Multi-Voice:* One numbered block per uninterrupted speaking turn with `**N. 🎙️ CHARACTER — [Tone] | ElevenLabs: [Suggested Voice Archetype]**` above every block. Never two consecutive blocks by the same character.
+2. **Spoken Dialogue Blocks (STRICT CLEAN FORMAT):**
+   - Inside every code block: **ONLY spoken words** (plus inline ElevenLabs expression tags like `[panicked]`, `[whispers]`, `[laughs]` **ONLY if the user selected Expression Tags in Step 6B**; if they chose Simple Clean Dialogue, include **ZERO** bracket tags).
+   - **Clean Header Rule (NO EXTRA CLUTTER):** Put ONLY the character name, Voice Name, and Voice ID above each block—do NOT add extra mood/tone descriptions or labels!
+     - *Single Narrator:* `**🎙️ NARRATOR → Voice Name | Voice ID**` above ONE clean code block (or ~2-min parts for long-form).
+     - *Multi-Voice:* `**1. 🎙️ CHARACTER_NAME → Voice Name | Voice ID**` above EVERY block (using the exact same Voice Name & Voice ID locked in the Cast Table). Never two consecutive blocks by the same character.
 
 After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
-1. **Free Built-In Multi-Voice (`edge-tts`) ★** — Customize any character's voice/speed/pitch or type **`voice`** to generate free neural multi-voice audio right now.
-2. **Pro Studio Multi-Voice (ElevenLabs — https://zapiwala.ai/s/ipR4S)** — Open ElevenLabs via the link, select the suggested character voices (using *"Add speaker"* for multi-voice or single narrator mode), paste the dialogue blocks above, export ONE combined MP3, and upload it here for automatic word-level lip-sync & caption alignment.
+1. **Free Built-In Multi-Voice (`edge-tts`) ★** — Customize any character's voice/speed/pitch or type **`voice`** to generate free neural multi-voice audio right now *(any `[expression]` tags are automatically stripped for `edge-tts` and captions)*.
+2. **Pro Studio Multi-Voice (ElevenLabs — https://zapiwala.ai/s/ipR4S)** — Open ElevenLabs via the link, assign each character's exact Voice ID above (using *"Add speaker"* for multi-voice or single narrator mode), paste the dialogue blocks, export ONE combined MP3, and upload it here for automatic word-level lip-sync & caption alignment.
 3. **Edit Script (`edit`)** — Tweak any line, character, or twist first.
 
 ---
