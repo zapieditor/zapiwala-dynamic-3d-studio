@@ -510,30 +510,30 @@ export function createZapiCharacter(spec = {}) {
 export function setupCinematicLights(scene, mood = 'night') {
   const THREE = window.THREE;
   const presets = {
-    night: { sky: 0x0b1228, fog: 0x101c3a, hemiTop: 0x6b82c4, hemiBot: 0x261d34, keyCol: 0xfff0d4, keyInt: 1.55, rimCol: 0x60a5fa, rimInt: 1.1 },
-    indoor: { sky: 0x1c2536, fog: 0x1c2536, hemiTop: 0xb8c4dc, hemiBot: 0x524542, keyCol: 0xfff5e4, keyInt: 1.85, rimCol: 0x93c5fd, rimInt: 0.9 },
-    day: { sky: 0x60a5fa, fog: 0xcbe5ff, hemiTop: 0xdbeafe, hemiBot: 0x857566, keyCol: 0xfffbeb, keyInt: 2.1, rimCol: 0xfef08a, rimInt: 0.7 },
+    night: { sky: 0x0d1736, fog: 0x14244d, fogD: 0.032, hemiTop: 0x8ea8e6, hemiBot: 0x332744, keyCol: 0xfff0d4, keyInt: 1.95, fillInt: 0.85, rimCol: 0x38bdf8, rimInt: 1.35 },
+    indoor: { sky: 0x243047, fog: 0x243047, fogD: 0.022, hemiTop: 0xd8e4f5, hemiBot: 0x695954, keyCol: 0xfff5e0, keyInt: 2.15, fillInt: 0.92, rimCol: 0x7dd3fc, rimInt: 1.15 },
+    day: { sky: 0x7cc0e3, fog: 0xc4e2f2, fogD: 0.026, hemiTop: 0xf0f9ff, hemiBot: 0x6b7c5e, keyCol: 0xffe8be, keyInt: 2.30, fillInt: 0.95, rimCol: 0x38bdf8, rimInt: 1.25 },
   };
   const p = presets[mood] || presets.indoor;
   scene.background = new THREE.Color(p.sky);
-  scene.fog = new THREE.FogExp2(p.fog, 0.045);
+  scene.fog = new THREE.FogExp2(p.fog, p.fogD);
 
-  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.25);
+  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.30);
   scene.add(hemi);
 
   const key = new THREE.DirectionalLight(p.keyCol, p.keyInt);
-  key.position.set(2.4, 4.8, 4.8);
+  key.position.set(2.8, 5.2, 5.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
 
-  const faceFill = new THREE.DirectionalLight(0xfff4e0, 0.65);
-  faceFill.position.set(-1.5, 1.8, 4.5);
+  const faceFill = new THREE.DirectionalLight(0xfff3de, p.fillInt);
+  faceFill.position.set(-1.8, 2.2, 5.5);
   scene.add(faceFill);
 
   const rim = new THREE.DirectionalLight(p.rimCol, p.rimInt);
-  rim.position.set(-3.2, 3.5, -3.5);
+  rim.position.set(-3.2, 3.8, -3.8);
   scene.add(rim);
 
-  return { hemi, key, rim };
+  return { hemi, key, faceFill, rim };
 }
