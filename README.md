@@ -41,5 +41,24 @@ Then simply say:
 Start Zapiwala Dynamic 3D Studio
 ```
 
+## 🎙️ Optional: Auto-Generate Studio Voices with ElevenLabs MCP
+Get your ElevenLabs API key here: **https://zapiwala.ai/s/ipR4S**
+
+Add the official ElevenLabs MCP server to Claude Code / Antigravity (`mcp_config.json`):
+```json
+{
+  "mcpServers": {
+    "ElevenLabs": {
+      "command": "uvx",
+      "args": ["elevenlabs-mcp"],
+      "env": {
+        "ELEVENLABS_API_KEY": "YOUR_API_KEY_HERE"
+      }
+    }
+  }
+}
+```
+Or simply export `ELEVENLABS_API_KEY` and let `scripts/generate_voices.py --elevenlabs` auto-generate every character's locked Voice ID with exact word-level timestamps!
+
 ## 📄 License
 MIT License — 100% Original by Zapiwala AI.

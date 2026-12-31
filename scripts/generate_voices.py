@@ -11,12 +11,14 @@ Usage:
 
 import argparse
 import asyncio
+import base64
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -237,16 +239,124 @@ def align_custom_audio(script_data, audio_path, out_dir):
     print(f"OK: Aligned {len(timeline)} lines ({out_json['duration']}s) -> {out_dir / 'voice.wav'}")
 
 
+def build_elevenlabs(script_data, out_dir, api_key, model_id=None):
+    """Auto-generate multi-voice audio + exact word timestamps via ElevenLabs API."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sr = 48000
+    cast = script_data.get("cast", {})
+    lines = script_data["lines"]
+
+    # Auto-pick eleven_v3 when expression tags like [panicked] are present, else eleven_multilingual_v2
+    has_tags = any(re.search(r"\[[^\]]+\]", l.get("say", l["text"])) for l in lines)
+    model = model_id or ("eleven_v3" if has_tags else "eleven_multilingual_v2")
+
+    full_audio = [np.zeros(int(0.15 * sr), dtype=np.float32)]
+    cursor = 0.15
+    timeline = []
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for idx, item in enumerate(lines, start=1):
+            who = item["who"]
+            raw_text = item.get("say", item["text"])
+            caption_text = strip_expression_tags(item.get("caption", item["text"]))
+            char_cfg = cast.get(who, {})
+            voice_id = char_cfg.get("elevenlabs_voice_id") or "TX3LPaxmHKxFdv7VOQHJ"
+            gap = float(item.get("pause_after", 0.18))
+
+            url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
+            payload = json.dumps({"text": raw_text, "model_id": model}).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={
+                    "xi-api-key": api_key,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+
+            mp3_path = Path(tmp) / f"el_{idx:03d}.mp3"
+            mp3_path.write_bytes(base64.b64decode(data["audio_base64"]))
+            wav = read_audio_f32(mp3_path, sr=sr)
+
+            dur = len(wav) / sr
+            start_t = round(cursor, 3)
+            end_t = round(cursor + dur, 3)
+
+            # Build word timestamps from ElevenLabs character alignment (fallback proportional)
+            align = data.get("alignment") or {}
+            chars = align.get("characters") or []
+            c_starts = align.get("character_start_times_seconds") or []
+            c_ends = align.get("character_end_times_seconds") or []
+            shifted_words = []
+            if chars and len(chars) == len(c_starts) == len(c_ends):
+                buf, ws, we, in_tag = [], None, None, False
+                for ch, cs, ce in zip(chars, c_starts, c_ends):
+                    if ch == "[":
+                        in_tag = True
+                        continue
+                    if ch == "]":
+                        in_tag = False
+                        continue
+                    if in_tag:
+                        continue
+                    if ch.isspace():
+                        if buf:
+                            shifted_words.append(["".join(buf), round(cursor + ws, 3), round(cursor + we, 3)])
+                            buf, ws, we = [], None, None
+                    else:
+                        if ws is None:
+                            ws = cs
+                        we = ce
+                        buf.append(ch)
+                if buf:
+                    shifted_words.append(["".join(buf), round(cursor + ws, 3), round(cursor + we, 3)])
+
+            if not shifted_words:
+                toks = caption_text.split()
+                step = dur / max(1, len(toks))
+                shifted_words = [[t, round(start_t + i * step, 3), round(start_t + (i + 1) * step, 3)] for i, t in enumerate(toks)]
+
+            timeline.append({
+                "id": idx,
+                "who": who,
+                "caption": caption_text,
+                "start": start_t,
+                "end": end_t,
+                "words": shifted_words,
+            })
+            full_audio.append(wav)
+            full_audio.append(np.zeros(int(gap * sr), dtype=np.float32))
+            cursor += dur + gap
+
+    merged = np.concatenate(full_audio)
+    write_wav_f32(merged, out_dir / "voice.wav", sr=sr)
+    out_json = {"duration": round(len(merged) / sr, 3), "lines": timeline}
+    (out_dir / "voice_timeline.json").write_text(json.dumps(out_json, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"OK: Generated {len(timeline)} ElevenLabs lines ({model}, {out_json['duration']}s) -> {out_dir / 'voice.wav'}")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--script", required=True, help="Path to script.json")
     p.add_argument("--out", required=True, help="Output work directory")
     p.add_argument("--align", help="Optional custom MP3/WAV to align instead of TTS")
+    p.add_argument("--elevenlabs", action="store_true", help="Auto-generate via ElevenLabs API using ELEVENLABS_API_KEY")
+    p.add_argument("--model", help="Optional ElevenLabs model override (default: auto eleven_v3 / eleven_multilingual_v2)")
     args = p.parse_args()
 
     script_data = json.loads(Path(args.script).read_text(encoding="utf-8"))
     if args.align:
         align_custom_audio(script_data, args.align, args.out)
+    elif args.elevenlabs:
+        key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+        if not key:
+            raise SystemExit("ERROR: Set ELEVENLABS_API_KEY environment variable first (get your key at https://zapiwala.ai/s/ipR4S)")
+        build_elevenlabs(script_data, args.out, key, model_id=args.model)
     else:
         asyncio.run(build_tts(script_data, args.out))
 

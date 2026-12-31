@@ -223,9 +223,12 @@ Output:
      - *Multi-Voice:* `**1. 🎙️ CHARACTER_NAME → Voice Name | Voice ID**` above EVERY block (using the exact same Voice Name & Voice ID locked in the Cast Table). Never two consecutive blocks by the same character.
 
 After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
-1. **Free Built-In Multi-Voice (`edge-tts`) ★** — Customize any character's voice/speed/pitch or type **`voice`** to generate free neural multi-voice audio right now *(any `[expression]` tags are automatically stripped for `edge-tts` and captions)*.
-2. **Pro Studio Multi-Voice (ElevenLabs — https://zapiwala.ai/s/ipR4S)** — Open ElevenLabs via the link, assign each character's exact Voice ID above (using *"Add speaker"* for multi-voice or single narrator mode), paste the dialogue blocks, export ONE combined MP3, and upload it here for automatic word-level lip-sync & caption alignment.
-3. **Edit Script (`edit`)** — Tweak any line, character, or twist first.
+1. **Free Built-In Multi-Voice (`edge-tts`) ★** — 100% free, zero API key needed. Type **`voice`** to generate free neural multi-voice audio right now *(any `[expression]` tags are automatically stripped for `edge-tts` and captions)*.
+2. **Auto-Generate via ElevenLabs MCP / API Key (https://zapiwala.ai/s/ipR4S)** — Automatically synthesizes every character's exact locked Voice ID (with expression tags on `eleven_v3` or clean `eleven_multilingual_v2`) + exact word timestamps!
+   - If **ElevenLabs MCP** (`elevenlabs-mcp`) is connected in this chat, call its `text_to_speech` tool per turn and stitch into `W/work/voice.wav`.
+   - Or if `ELEVENLABS_API_KEY` is set (or the user pastes their key for this session), run `ELEVENLABS_API_KEY=<key> python3 scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` (never echo or save the user's API key into git/files!).
+3. **Manual ElevenLabs MP3 Upload (Best for Mobile)** — Open https://zapiwala.ai/s/ipR4S, assign each character's Voice ID above, export ONE combined MP3, and upload it here for automatic lip-sync & caption alignment.
+4. **Edit Script (`edit`)** — Tweak any line, character, or twist first.
 
 ---
 
@@ -241,9 +244,12 @@ Check once silently:
    - **If Chrome is NOT available (Claude Mobile / Cloud Linux container):** Automatically switch to the **Pure-Python Mobile 3D Renderer** (`scripts/mobile_3d_renderer.py`) — zero Chrome, zero GPU, zero C compiler needed!
 
 ### Checkpoint 2 — Audio Generation & Timing Lock (`voice.wav` + `voice_timeline.json`)
-- **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language (Hindi, English, Hinglish, Marathi, Bengali, Tamil, Telugu, Spanish, Arabic, etc.).
-  - *Offline Mobile Fallback:* If outbound network is blocked in a mobile sandbox, politely ask the user to upload their ElevenLabs/recorded MP3 (Path B).
-- **Path B (Custom User Audio — ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --script W/script.json --align AUDIO.mp3 --out W/work/` to normalize and align every line to exact millisecond timestamps.
+- **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language.
+  - *Offline Mobile Fallback:* If outbound network is blocked in a mobile sandbox, politely ask the user to upload their ElevenLabs/recorded MP3 (Path C).
+- **Path B (Auto-Generate via ElevenLabs MCP / API Key):**
+  - If ElevenLabs MCP is connected, synthesize each turn with the character's locked `Voice ID` via MCP and align/stitch into `W/work/voice.wav` + `W/work/voice_timeline.json`.
+  - Otherwise run `scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` with `ELEVENLABS_API_KEY` set in the environment (auto-selects `eleven_v3` when expression tags are used, or `eleven_multilingual_v2` for clean dialogue, and extracts exact word-level timestamps directly from ElevenLabs!).
+- **Path C (Manual User Audio — ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --script W/script.json --align AUDIO.mp3 --out W/work/` to normalize and align every line to exact millisecond timestamps.
 - Show a crisp 1-line confirmation of total audio duration and line count, then proceed to Checkpoint 3.
 
 ### Checkpoint 3 — 3D Cast Approval Gate (`cast_sheet.png`)
