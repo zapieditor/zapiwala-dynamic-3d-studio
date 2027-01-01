@@ -280,7 +280,15 @@ Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/s
 **Mandatory 100-Point Style Bible & Cinematography Rules (STRICT COMPLIANCE):**
 Always read and follow **`STYLE_BIBLE_100.md`** in this skill folder! Key enforced ratios & rules:
 1. **Character-to-Frame % Sizing (`9:16`):** Close-Ups (`CU`) = head + shoulders fill **55%–68% of frame height** (head **28%–36% of width**); Two-Shots (`MS`) = **72%–85% width, 58%–75% height**; Wide Shots (`WS`) = **38%–52% height**; Prop/Hand `ECU` = **35%–55% of frame area**. Keep eyes in **28%–48% from top**, headroom **8%–16%**, and bottom safe margin **≥ 18%** for Shorts UI!
-2. **Warm Amber Key vs. Deep Indigo Shadow Lighting:** Always use `setupCinematicLights(scene, 'night_amber' | 'indoor_warm' | 'car_interior' | 'day')` + `addLightShaft()` volumetric beams + practical glowing props (`createPhoneProp()`, `createSignboard()`, warm lamp halos) + soft matte skin (`roughness: 0.78`) so faces glow warmly against rich atmospheric backgrounds.
+2. **10 Cinema-3D Rendering Pillars (NEVER write vague "make it realistic" — ALWAYS apply these exact techniques from `engine/zapi_studio_3d.js`):**
+   - **HDRI Sky (`setupProceduralHDRI`):** Always generate a procedural PMREM environment map so cars, helmets, water, brass, and glass reflect real sky light.
+   - **Clearcoat (`clearcoatMat`):** Apply `MeshPhysicalMaterial` with `clearcoat: 1.0` on cars, scooters, helmets, glass, and metallic props.
+   - **Ambient Occlusion (`addContactShadow`):** Ground every character, vehicle tire, and furniture piece with soft AO contact shadows — zero floating objects!
+   - **Displacement Map + Roughness Map (`makeSurfaceMaps`):** Add real 3D ground depth (tire tracks, mud ruts, stone relief) and wet-vs-dry specular contrast on roads/floors.
+   - **Reflective Water (`createReflectiveWater`):** Use mirror-gloss clearcoat water for lakes, puddles, and flooded roads.
+   - **Particle System (`createParticleSystem`):** Animate atmospheric `dust`, `rain`, `sparks`, `steam`, or `splash` particles in every scene.
+   - **Volumetric Fog & Headlight Cones (`addVolumetricCone` + `addLightShaft`):** Add additive light beams cutting through night mist, car windows, and headlights.
+   - **Motion Feel & Filmic Color Grading:** Subtle speed-lines/wheel-spin on chase shots + `ACESFilmicToneMapping` + warm amber highlights (`#ffb86c`) vs. deep indigo shadows (`#091330`) + subtle CSS vignette!
 3. **0–2s Cold Crisis Frame:** First frame immediately shows the danger + bold Hook or Time/Location Pill on screen.
 4. **Cut Every 1.5–3.5 Seconds (`18–24` cuts/min) + Cinema-Smooth Camera + Mandatory Prop/Hand Insert Shots:**
    - Alternate shot sizes (`WS → ECU Prop → CU → MS → OTS → ECU Hand`), use `36°–44°` portrait FOV, and include an **Extreme Close-Up Hand/Prop Insert Shot every 3–4 cuts** plus at least one **POV / reflection insert**. Never hold a static shot > 3.5 seconds.

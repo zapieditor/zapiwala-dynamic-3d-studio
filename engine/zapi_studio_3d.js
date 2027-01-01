@@ -571,6 +571,9 @@ export function createZapiCharacter(spec = {}) {
     arms[k] = { shoulder: sh, elbow, hand };
   }
 
+  // Soft Ground Ambient Occlusion Contact Shadow (characters NEVER look floating!)
+  addContactShadow(root, 0.34, 0.24);
+
   // Controller API: updates pose + redraws seamless Dynamic Vector Face Texture!
   root.userData.setPose = (t, opts = {}) => {
     const mood = opts.mood ?? 'normal';
@@ -709,4 +712,220 @@ export function createSignboard(title, subtitle = '', bgHex = '#facc15', fgHex =
     toonMat('#1e293b'), toonMat('#1e293b'), toonMat('#1e293b'), toonMat('#1e293b'),
     new THREE.MeshBasicMaterial({ map: tex }), toonMat('#1e293b')
   ]), 0.012);
+}
+
+// ============================================================================
+// 10 CINEMA-3D RENDERING UPGRADES (HDRI, Clearcoat, AO, Displacement,
+// Roughness Maps, Reflective Water, Particles, Volumetric Cones & Grading)
+// ============================================================================
+
+/**
+ * 1. Procedural HDRI Environment Map (PMREM) — real sky/horizon reflections on
+ *    cars, helmets, wet roads, water, brass, and glass (zero external .hdr files!)
+ */
+export function setupProceduralHDRI(renderer, scene, mood = 'night_amber') {
+  const THREE = window.THREE;
+  const palettes = {
+    night_amber: ['#060c24', '#162854', '#d97706', '#1c1926'],
+    indoor_warm: ['#262335', '#52433c', '#ffcf87', '#2b2422'],
+    day: ['#2563eb', '#93c5fd', '#fff3cc', '#4b5e43'],
+    dusk: ['#1e1b4b', '#7c2d12', '#fb923c', '#1f2937'],
+  };
+  const [zenith, mid, horizon, ground] = palettes[mood] || palettes.night_amber;
+  const tex = makeCanvasTexture(512, 256, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0.0, zenith);
+    g.addColorStop(0.38, mid);
+    g.addColorStop(0.52, horizon);
+    g.addColorStop(0.62, ground);
+    g.addColorStop(1.0, '#090b12');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // Bright sun/lamp specular lobe for glossy clearcoat reflections
+    const sg = ctx.createRadialGradient(w * 0.72, h * 0.36, 4, w * 0.72, h * 0.36, 64);
+    sg.addColorStop(0, 'rgba(255, 245, 215, 0.95)');
+    sg.addColorStop(1, 'rgba(255, 245, 215, 0.0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, w, h);
+  });
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromEquirectangular(tex);
+  scene.environment = envRT.texture;
+  pmrem.dispose();
+  return envRT.texture;
+}
+
+/**
+ * 2. Showroom Clearcoat Material (for cars, scooters, helmets, glass, brass)
+ */
+export function clearcoatMat(color, opts = {}) {
+  const THREE = window.THREE;
+  return new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(color),
+    roughness: opts.roughness ?? 0.22,
+    metalness: opts.metalness ?? 0.15,
+    clearcoat: opts.clearcoat ?? 1.0,
+    clearcoatRoughness: opts.clearcoatRoughness ?? 0.10,
+    reflectivity: 0.9,
+    map: opts.map ?? null,
+    roughnessMap: opts.roughnessMap ?? null,
+    displacementMap: opts.displacementMap ?? null,
+    displacementScale: opts.displacementScale ?? 0.0,
+    envMapIntensity: opts.envMapIntensity ?? 1.35,
+  });
+}
+
+/**
+ * 3. Ambient Occlusion Contact Shadow — grounds characters, tires & furniture
+ */
+export function addContactShadow(parent, rx = 0.36, rz = 0.26, opacity = 0.52) {
+  const THREE = window.THREE;
+  const tex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2);
+    g.addColorStop(0, `rgba(6, 8, 16, ${opacity})`);
+    g.addColorStop(0.55, `rgba(6, 8, 16, ${opacity * 0.45})`);
+    g.addColorStop(1, 'rgba(6, 8, 16, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  });
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(rx * 2, rz * 2),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+  );
+  mesh.rotation.x = -Math.PI * 0.5;
+  mesh.position.y = 0.012;
+  parent.add(mesh);
+  return mesh;
+}
+
+/**
+ * 4 & 5. Procedural Displacement + Roughness Maps (tire tracks, wet puddles, ripples)
+ */
+export function makeSurfaceMaps(type = 'wet_road', repeat = 4) {
+  const disp = makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, w, h);
+    if (type === 'tire_tracks') {
+      ctx.fillStyle = '#383838';
+      ctx.fillRect(w * 0.24, 0, w * 0.14, h);
+      ctx.fillRect(w * 0.62, 0, w * 0.14, h);
+      ctx.strokeStyle = '#555555';
+      ctx.lineWidth = 4;
+      for (let y = 0; y < h; y += 16) {
+        ctx.beginPath(); ctx.moveTo(w * 0.24, y); ctx.lineTo(w * 0.38, y + 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.62, y); ctx.lineTo(w * 0.76, y + 6); ctx.stroke();
+      }
+    } else {
+      for (let i = 0; i < 180; i++) {
+        const x = (i * 73) % w, y = (i * 137) % h, r = 6 + (i % 18);
+        ctx.fillStyle = i % 2 ? 'rgba(210,210,210,0.22)' : 'rgba(55,55,55,0.22)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }, repeat, repeat);
+
+  // Wet patches = dark (low roughness = shiny), dry patches = bright (high roughness = matte)
+  const rough = makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#d4d4d4';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 97) % w, y = (i * 61) % h, rx = 18 + (i % 28), ry = 12 + (i % 22);
+      const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+      g.addColorStop(0, '#1e1e1e');
+      g.addColorStop(1, 'rgba(212,212,212,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }, repeat, repeat);
+
+  return { displacementMap: disp, roughnessMap: rough };
+}
+
+/**
+ * 6. Mirror-Like Reflective Water Plane (uses HDRI environment + clearcoat)
+ */
+export function createReflectiveWater(w = 60, d = 60, color = '#0c5c75') {
+  const THREE = window.THREE;
+  const { displacementMap } = makeSurfaceMaps('ripples', 8);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(color),
+    roughness: 0.06,
+    metalness: 0.25,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    displacementMap,
+    displacementScale: 0.06,
+    transparent: true,
+    opacity: 0.86,
+    envMapIntensity: 1.8,
+  });
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(w, d, 48, 48), mat);
+  water.rotation.x = -Math.PI * 0.5;
+  return water;
+}
+
+/**
+ * 7. Dynamic 3D Particle System (rain, dust, sparks, steam, splash)
+ */
+export function createParticleSystem(scene, type = 'dust', count = 160, bounds = [6, 4, 6]) {
+  const THREE = window.THREE;
+  const pos = new Float32Array(count * 3);
+  const vel = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * bounds[0];
+    pos[i * 3 + 1] = Math.random() * bounds[1];
+    pos[i * 3 + 2] = (Math.random() - 0.5) * bounds[2];
+    vel[i * 3] = type === 'sparks' ? (Math.random() - 0.5) * 1.4 : (Math.random() - 0.5) * 0.15;
+    vel[i * 3 + 1] = type === 'rain' ? -5.5 : (type === 'steam' ? 0.65 : (type === 'sparks' ? 1.2 : 0.12));
+    vel[i * 3 + 2] = (Math.random() - 0.5) * 0.15;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const colorMap = { rain: '#bae6fd', dust: '#fde68a', sparks: '#fb923c', steam: '#e2e8f0', splash: '#7dd3fc' };
+  const mat = new THREE.PointsMaterial({
+    color: new THREE.Color(colorMap[type] || '#fde68a'),
+    size: type === 'rain' ? 0.045 : (type === 'steam' ? 0.18 : 0.055),
+    transparent: true,
+    opacity: type === 'steam' ? 0.28 : 0.72,
+    depthWrite: false,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.userData.update = (t) => {
+    const arr = geo.attributes.position.array;
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = ((pos[i * 3] + vel[i * 3] * t + bounds[0] * 0.5) % bounds[0] + bounds[0]) % bounds[0] - bounds[0] * 0.5;
+      arr[i * 3 + 1] = ((pos[i * 3 + 1] + vel[i * 3 + 1] * t) % bounds[1] + bounds[1]) % bounds[1];
+      arr[i * 3 + 2] = ((pos[i * 3 + 2] + vel[i * 3 + 2] * t + bounds[2] * 0.5) % bounds[2] + bounds[2]) % bounds[2] - bounds[2] * 0.5;
+    }
+    geo.attributes.position.needsUpdate = true;
+  };
+  scene.add(pts);
+  return pts;
+}
+
+/**
+ * 8. Volumetric Headlight / Streetlamp / Torch Cone (cuts dramatically through mist!)
+ */
+export function addVolumetricCone(scene, pos, targetPos, radius = 0.85, color = '#fff2c2', opacity = 0.18) {
+  const THREE = window.THREE;
+  const a = new THREE.Vector3(...pos);
+  const b = new THREE.Vector3(...targetPos);
+  const len = a.distanceTo(b);
+  const geo = new THREE.ConeGeometry(radius, len, 24, 1, true);
+  geo.translate(0, -len * 0.5, 0);
+  geo.rotateX(-Math.PI * 0.5);
+  const mat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color),
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const cone = new THREE.Mesh(geo, mat);
+  cone.position.copy(a);
+  cone.lookAt(b);
+  scene.add(cone);
+  return cone;
 }
