@@ -1150,3 +1150,36 @@ export function addVolumetricCone(scene, pos, targetPos, radius = 0.85, color = 
   scene.add(cone);
   return cone;
 }
+
+/**
+ * 9. Soft Beveled / Rounded Box Geometry (Blender Bevel-Modifier look for cars, doors,
+ *    bumpers, roofs, furniture & props — NEVER sharp boxy Minecraft cubes!)
+ */
+export function createRoundedBox(w, h, d, r = 0.055, segs = 4) {
+  const THREE = window.THREE;
+  const rad = Math.min(r, w * 0.42, h * 0.42, d * 0.42);
+  const hw = w * 0.5 - rad;
+  const hh = h * 0.5 - rad;
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw, -hh - rad);
+  shape.lineTo(hw, -hh - rad);
+  shape.quadraticCurveTo(hw + rad, -hh - rad, hw + rad, -hh);
+  shape.lineTo(hw + rad, hh);
+  shape.quadraticCurveTo(hw + rad, hh + rad, hw, hh + rad);
+  shape.lineTo(-hw, hh + rad);
+  shape.quadraticCurveTo(-hw - rad, hh + rad, -hw - rad, hh);
+  shape.lineTo(-hw - rad, -hh);
+  shape.quadraticCurveTo(-hw - rad, -hh - rad, -hw, -hh - rad);
+
+  const depth = Math.max(0.002, d - rad * 2);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: segs,
+    steps: 1,
+    bevelSize: rad,
+    bevelThickness: rad,
+  });
+  geo.center();
+  return geo;
+}
