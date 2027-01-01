@@ -417,58 +417,72 @@ function buildHand(skinMat, side = 1, pose = 'relax') {
 export function createZapiCharacter(spec = {}) {
   const THREE = window.THREE;
   const root = new THREE.Group();
-  const scaleH = (spec.height ?? 1.68) / 1.68;
+  const scaleH = spec.scale ?? ((spec.height ?? 1.68) / 1.68);
   root.scale.setScalar(scaleH);
+
+  // Pixar/Blender-grade smooth shading (no harsh black ink outline unless spec.outline === true)
+  const maybeOutline = (mesh, t = 0.008) => (spec.outline === true ? withOutline(mesh, t) : mesh);
 
   const regionPalette = SKIN_PALETTES[spec.region ?? 'india'] || SKIN_PALETTES.india;
   const skinHex = spec.skin ?? regionPalette[spec.skinIndex ?? 1] ?? regionPalette[0];
   spec = { ...spec, skinHex };
 
-  const skinMat = toonMat(skinHex, { roughness: 0.78, metalness: 0.0 });
-  const hairTex = makePatternTexture('hair', spec.hairColor ?? '#241712', '#3a241b', 2);
-  const hairMat = toonMat(spec.hairColor ?? '#241712', { map: hairTex, roughness: 0.75 });
+  const skinMat = toonMat(skinHex, { roughness: 0.62, metalness: 0.02 });
+  const hairTex = makePatternTexture('hair', spec.hairColor ?? '#1e130e', '#3a241b', 2);
+  const hairMat = toonMat(spec.hairColor ?? '#1e130e', { map: hairTex, roughness: 0.42, metalness: 0.08 });
   const topTex = spec.pattern ? makePatternTexture(spec.pattern, spec.c1 ?? '#1d74d8', spec.c3 ?? '#facc15', 3) : null;
-  const topMat = toonMat(spec.c1 ?? '#1d74d8', { map: topTex, roughness: 0.74 });
-  const trimMat = toonMat(spec.c3 ?? '#f1f5f9', { roughness: 0.72 });
-  const lowMat = toonMat(spec.c2 ?? '#1e3a8a', { roughness: 0.78 });
-  const shoeMat = toonMat(spec.shoeColor ?? '#1e202b', { roughness: 0.65 });
+  const topMat = toonMat(spec.c1 ?? '#1d74d8', { map: topTex, roughness: 0.68 });
+  const trimMat = toonMat(spec.c3 ?? '#f1f5f9', { roughness: 0.68 });
+  const lowMat = toonMat(spec.c2 ?? '#1e3a8a', { roughness: 0.72 });
+  const shoeMat = toonMat(spec.shoeColor ?? '#1e202b', { roughness: 0.55 });
 
-  // --- LEGS ---
+  // --- ARTICULATED LEGS (supports seated 90-deg thighs for cars/chairs!) ---
+  const legPivots = [];
   for (const sd of [-1, 1]) {
     const legPivot = new THREE.Group();
-    legPivot.position.set(sd * 0.115, 0.78, 0);
-    const thigh = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.070, 0.56, 12, 20), lowMat), 0.014);
-    thigh.position.y = -0.34;
+    legPivot.position.set(sd * 0.095, 0.76, 0);
+    const thigh = maybeOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.46, 14, 22), lowMat), 0.010);
+    thigh.position.y = -0.26;
     legPivot.add(thigh);
-    const shoeGeo = new THREE.SphereGeometry(0.080, 20, 16);
+    const shoeGeo = new THREE.SphereGeometry(0.072, 20, 16);
     shoeGeo.scale(0.95, 0.58, 1.48);
-    const shoe = withOutline(new THREE.Mesh(shoeGeo, shoeMat), 0.018);
-    shoe.position.set(0, -0.71, 0.045);
+    const shoe = maybeOutline(new THREE.Mesh(shoeGeo, shoeMat), 0.012);
+    shoe.position.set(0, -0.58, 0.045);
     legPivot.add(shoe);
     root.add(legPivot);
+    legPivots.push(legPivot);
   }
 
-  // --- SCULPTED TORSO ---
+  // --- ORGANIC SMOOTH PIXAR TORSO (No boxy shoulders or sharp creases!) ---
   const torsoPts = (spec.wear === 'saree' || spec.wear === 'kurti')
-    ? [new THREE.Vector2(0, 0), new THREE.Vector2(0.23, 0.02), new THREE.Vector2(0.20, 0.25), new THREE.Vector2(0.165, 0.44), new THREE.Vector2(0.215, 0.58), new THREE.Vector2(0.115, 0.63)]
-    : [new THREE.Vector2(0, 0), new THREE.Vector2(0.195, 0.02), new THREE.Vector2(0.205, 0.30), new THREE.Vector2(0.23, 0.54), new THREE.Vector2(0.135, 0.63)];
-  const torsoGeo = new THREE.LatheGeometry(torsoPts, 32);
-  torsoGeo.scale(1.0, 1.0, 0.70);
-  const torso = withOutline(new THREE.Mesh(torsoGeo, topMat), 0.012);
+    ? [
+        new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.165, 0.02), new THREE.Vector2(0.175, 0.14),
+        new THREE.Vector2(0.155, 0.34), new THREE.Vector2(0.172, 0.50), new THREE.Vector2(0.145, 0.58),
+        new THREE.Vector2(0.095, 0.62), new THREE.Vector2(0.00, 0.63),
+      ]
+    : [
+        new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.155, 0.02), new THREE.Vector2(0.172, 0.16),
+        new THREE.Vector2(0.180, 0.38), new THREE.Vector2(0.170, 0.52), new THREE.Vector2(0.135, 0.59),
+        new THREE.Vector2(0.092, 0.62), new THREE.Vector2(0.00, 0.63),
+      ];
+  const torsoGeo = new THREE.LatheGeometry(torsoPts, 36);
+  torsoGeo.scale(1.0, 1.0, 0.78);
+  const torso = maybeOutline(new THREE.Mesh(torsoGeo, topMat), 0.008);
   torso.position.y = 0.72;
   root.add(torso);
 
   if (spec.wear === 'hoodie' || spec.collarColor) {
-    const collarMat = toonMat(spec.collarColor ?? spec.c1 ?? '#1d74d8', { roughness: 0.70 });
-    const collar = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.036, 14, 28), collarMat), 0.014);
+    const collarMat = toonMat(spec.collarColor ?? spec.c1 ?? '#1d74d8', { roughness: 0.62 });
+    const collar = maybeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.028, 16, 32), collarMat), 0.010);
     collar.rotation.x = Math.PI * 0.5;
     collar.position.set(0, 1.33, 0);
     root.add(collar);
-  } else if (spec.wear === 'saree' || spec.wear === 'kurti') {
-    const sashTex = makePatternTexture('dupatta', spec.c3 ?? '#f5d0a9', spec.c2 ?? '#991b1b', 3);
-    const sashMat = toonMat(spec.c3 ?? '#f5d0a9', { map: sashTex, roughness: 0.75 });
-    const pallu = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.03), sashMat), 0.018);
-    pallu.position.set(0.02, 1.03, 0.142);
+  }
+  if (spec.wear === 'saree') {
+    const sashTex = makePatternTexture('dupatta', spec.c3 ?? '#be185d', '#facc15', 3);
+    const sashMat = toonMat(spec.c3 ?? '#be185d', { map: sashTex, roughness: 0.68 });
+    const pallu = maybeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.58, 0.024), sashMat), 0.010);
+    pallu.position.set(0.01, 1.02, 0.132);
     pallu.rotation.z = -0.45;
     root.add(pallu);
   }
@@ -476,8 +490,8 @@ export function createZapiCharacter(spec = {}) {
   // --- NECK & SEAMLESS VECTOR-FACE HEAD ---
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 1.56, 0);
-  const neck = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.078, 0.18, 24), skinMat), 0.016);
-  neck.position.set(0, -0.18, 0);
+  const neck = maybeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.16, 24), skinMat), 0.010);
+  neck.position.set(0, -0.17, 0);
   headGroup.add(neck);
 
   // Dynamic 1024x512 Vector Face Canvas Texture
@@ -490,17 +504,17 @@ export function createZapiCharacter(spec = {}) {
   faceTex.colorSpace = THREE.SRGBColorSpace;
   faceTex.anisotropy = 4;
 
-  const headMat = toonMat('#ffffff', { map: faceTex, roughness: 0.78, metalness: 0.0 });
+  const headMat = toonMat('#ffffff', { map: faceTex, roughness: 0.58, metalness: 0.02 });
   // phiStart = -PI/2 puts UV u=0.50 DEAD CENTER FRONT (+Z) and seam cleanly at back (-Z)!
-  const headGeo = new THREE.SphereGeometry(0.222, 48, 36, -Math.PI * 0.5, Math.PI * 2);
+  const headGeo = new THREE.SphereGeometry(0.218, 48, 36, -Math.PI * 0.5, Math.PI * 2);
   const pa = headGeo.attributes.position;
   for (let i = 0; i < pa.count; i++) {
     const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i);
-    const jt = vy < 0 ? (1.0 - 0.15 * Math.min(1, -vy / 0.22)) : 1.0;
-    pa.setXYZ(i, vx * 0.96 * jt, vy * 1.04, vz * 0.96 * jt);
+    const jt = vy < 0 ? (1.0 - 0.16 * Math.min(1, -vy / 0.22)) : 1.0;
+    pa.setXYZ(i, vx * 0.94 * jt, vy * 1.04, vz * 0.95 * jt);
   }
   headGeo.computeVertexNormals();
-  const headMesh = withOutline(new THREE.Mesh(headGeo, headMat), 0.008);
+  const headMesh = maybeOutline(new THREE.Mesh(headGeo, headMat), 0.006);
   headGroup.add(headMesh);
 
   // 3D Sculpted Rounded Nose (NO harsh black outline — blends smoothly into warm 3D skin!)
@@ -596,31 +610,40 @@ export function createZapiCharacter(spec = {}) {
     strap.position.set(0, -0.028, 0.01);
     headGroup.add(strap);
   } else if (hairStyle !== 'bald') {
-    const dome = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.232, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.47), hairMat), 0.009);
-    dome.position.set(0, 0.035, -0.026);
-    dome.rotation.x = -0.36;
+    const dome = maybeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.228, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.47), hairMat), 0.007);
+    dome.position.set(0, 0.036, -0.024);
+    dome.rotation.x = -0.34;
     headGroup.add(dome);
     if (hairStyle === 'bun') {
-      const bun = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.092, 24, 18), hairMat), 0.014);
-      bun.position.set(0, 0.01, -0.248);
+      const bun = maybeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.088, 24, 18), hairMat), 0.010);
+      bun.position.set(0, 0.01, -0.244);
       headGroup.add(bun);
     } else if (hairStyle === 'front_braid') {
       for (let i = 0; i < 6; i++) {
-        const seg = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.036 - i * 0.0025, 16, 12), hairMat), 0.010);
-        seg.position.set(-0.155 - i * 0.003, -0.08 - i * 0.056, 0.085 + i * 0.010);
+        const seg = maybeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.035 - i * 0.002, 16, 12), hairMat), 0.008);
+        seg.position.set(-0.148 - i * 0.003, -0.08 - i * 0.055, 0.088 + i * 0.010);
         headGroup.add(seg);
         if (i === 1 || i === 4) {
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 16), toonMat('#eab308', { roughness: 0.35 }));
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.008, 8, 16), toonMat('#eab308', { roughness: 0.35 }));
           tie.rotation.x = Math.PI * 0.5;
           tie.position.copy(seg.position);
           headGroup.add(tie);
         }
       }
     } else if (hairStyle === 'spiky_kid') {
-      for (let i = -2; i <= 2; i++) {
-        const tuft = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.044, 0.13, 14), hairMat), 0.014);
-        tuft.position.set(i * 0.055, 0.245, 0.04 - Math.abs(i) * 0.018);
-        tuft.rotation.z = -i * 0.24;
+      // Glossy sculpted spiky hair tufts rising clearly above forehead hairline (matches kissa_labs!)
+      const spikes = [
+        [-0.085, 0.235, 0.055, 0.42, 0.16],
+        [-0.028, 0.260, 0.075, 0.18, 0.19],
+        [ 0.032, 0.265, 0.068, -0.14, 0.20],
+        [ 0.088, 0.240, 0.045, -0.42, 0.16],
+        [ 0.005, 0.255, -0.010, -0.05, 0.17],
+      ];
+      for (const [sx, sy, sz, rz, sh] of spikes) {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.042, sh, 16), hairMat);
+        tuft.position.set(sx, sy, sz);
+        tuft.rotation.z = rz;
+        tuft.rotation.x = -0.15;
         headGroup.add(tuft);
       }
     } else if (hairStyle === 'curly') {
@@ -649,40 +672,43 @@ export function createZapiCharacter(spec = {}) {
   }
   root.add(headGroup);
 
-  // --- ARTICULATED ARMS WITH 5-FINGER HANDS ---
+  // --- ARTICULATED SMOOTH-SHOULDER ARMS WITH 5-FINGER HANDS ---
   const arms = {};
   for (const [k, sd] of [['L', -1], ['R', 1]]) {
     const sh = new THREE.Group();
-    sh.position.set(sd * 0.225, 1.28, 0);
-    const upper = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.22, 12, 18), topMat), 0.016);
-    upper.position.y = -0.13;
+    sh.position.set(sd * 0.175, 1.25, 0);
+    // Smooth spherical shoulder cap so arm flows organically from torso!
+    const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.054, 16, 14), topMat);
+    sh.add(shCap);
+    const upper = maybeOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.20, 14, 20), topMat), 0.010);
+    upper.position.y = -0.12;
     sh.add(upper);
 
     const elbow = new THREE.Group();
-    elbow.position.y = -0.255;
+    elbow.position.y = -0.235;
     const foreMat = (spec.wear === 'saree') ? skinMat : topMat;
-    const fore = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.20, 12, 18), foreMat), 0.018);
-    fore.position.y = -0.12;
+    const fore = maybeOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.040, 0.18, 14, 20), foreMat), 0.010);
+    fore.position.y = -0.11;
     elbow.add(fore);
 
     if (spec.cuffColor) {
-      const cuff = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.014, 10, 20), toonMat(spec.cuffColor, { roughness: 0.65 })), 0.014);
+      const cuff = maybeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.013, 12, 22), toonMat(spec.cuffColor, { roughness: 0.62 })), 0.010);
       cuff.rotation.x = Math.PI * 0.5;
-      cuff.position.y = -0.21;
+      cuff.position.y = -0.195;
       elbow.add(cuff);
     }
 
     if (spec.bangles) {
       for (let b = 0; b < 3; b++) {
-        const bg = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.0065, 10, 20), toonMat(b % 2 ? '#facc15' : '#dc2626'));
+        const bg = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.0065, 10, 20), toonMat(b % 2 ? '#facc15' : '#16a34a'));
         bg.rotation.x = Math.PI * 0.5;
-        bg.position.y = -0.19 + b * 0.015;
+        bg.position.y = -0.175 + b * 0.014;
         elbow.add(bg);
       }
     }
 
     const hand = buildHand(skinMat, sd, spec.handPose ?? 'relax');
-    hand.position.y = -0.248;
+    hand.position.y = -0.228;
     elbow.add(hand);
     sh.add(elbow);
     root.add(sh);
@@ -710,9 +736,35 @@ export function createZapiCharacter(spec = {}) {
     faceTex.needsUpdate = true;
 
     sweatGroup.visible = Boolean(opts.sweat);
-    root.position.y = (opts.y ?? 0) + Math.sin(t * 2.8) * 0.005;
+    root.position.y = (opts.y ?? 0) + Math.sin(t * 2.8) * 0.004;
 
-    if (act === 'point_left') {
+    // Seated 90-degree thigh posture for cars/chairs!
+    const seatRot = opts.seated ? -Math.PI * 0.48 : 0;
+    for (const lp of legPivots) lp.rotation.x = seatRot;
+
+    if (act === 'chest_clutch') {
+      // Exact kissa_labs frightened child pose: right hand clutched to chest, left bent at side!
+      arms.R.shoulder.rotation.set(-0.68, -0.35, -0.35);
+      arms.R.elbow.rotation.set(-1.35, 0, -0.45);
+      arms.L.shoulder.rotation.set(-0.22, 0.15, -0.28);
+      arms.L.elbow.rotation.set(-0.85, 0, 0.20);
+    } else if (act === 'hand_mouth') {
+      // Shocked gasp pose: hand raised near mouth!
+      arms.R.shoulder.rotation.set(-1.15, -0.22, -0.32);
+      arms.R.elbow.rotation.set(-1.35, 0, -0.25);
+      arms.L.shoulder.rotation.set(-0.20, 0, -0.18);
+      arms.L.elbow.rotation.set(-0.45, 0, 0);
+    } else if (act === 'comfort_shoulder') {
+      arms.R.shoulder.rotation.set(-0.72, -0.25, 0.35);
+      arms.R.elbow.rotation.set(-0.75, 0, 0);
+      arms.L.shoulder.rotation.set(-0.45, 0.15, -0.20);
+      arms.L.elbow.rotation.set(-0.65, 0, 0);
+    } else if (act === 'clap') {
+      arms.L.shoulder.rotation.set(-0.75, 0.38, 0.25);
+      arms.L.elbow.rotation.set(-1.15, 0, 0.22);
+      arms.R.shoulder.rotation.set(-0.75, -0.38, -0.25);
+      arms.R.elbow.rotation.set(-1.15, 0, -0.22);
+    } else if (act === 'point_left') {
       arms.L.shoulder.rotation.set(-0.35, 0.2, -1.25);
       arms.L.elbow.rotation.set(-0.2, 0, 0);
       arms.R.shoulder.rotation.set(-0.55, -0.2, 0.25);
@@ -772,7 +824,7 @@ export function createZapiCharacter(spec = {}) {
 export function setupCinematicLights(scene, mood = 'night_amber') {
   const THREE = window.THREE;
   const presets = {
-    night_amber: { sky: 0x091330, fog: 0x0e1d45, fogD: 0.024, hemiTop: 0x5270bf, hemiBot: 0x201522, keyCol: 0xffa852, keyInt: 2.35, fillCol: 0xffc896, fillInt: 0.36, rimCol: 0x38bdf8, rimInt: 1.35 },
+    night_amber: { sky: 0x0b1530, fog: 0x0e1c3f, fogD: 0.018, hemiTop: 0x4b6cb7, hemiBot: 0x161224, keyCol: 0xffa64d, keyInt: 2.85, fillCol: 0x93c5fd, fillInt: 0.14, rimCol: 0x7dd3fc, rimInt: 2.45 },
     indoor_warm: { sky: 0x1a1e30, fog: 0x1e2236, fogD: 0.018, hemiTop: 0xffe4bc, hemiBot: 0x543c2e, keyCol: 0xffc982, keyInt: 2.40, fillCol: 0xfff0d4, fillInt: 0.95, rimCol: 0x60a5fa, rimInt: 1.10 },
     car_interior: { sky: 0x0a1024, fog: 0x0d1630, fogD: 0.025, hemiTop: 0x4b6399, hemiBot: 0x1e1824, keyCol: 0xffb05c, keyInt: 2.20, fillCol: 0x93c5fd, fillInt: 0.65, rimCol: 0xfde047, rimInt: 1.25 },
     day: { sky: 0x7cc0e3, fog: 0xc4e2f2, fogD: 0.024, hemiTop: 0xf0f9ff, hemiBot: 0x6b7c5e, keyCol: 0xffe6b8, keyInt: 2.35, fillCol: 0xfff3de, fillInt: 0.95, rimCol: 0x38bdf8, rimInt: 1.25 },
@@ -781,21 +833,21 @@ export function setupCinematicLights(scene, mood = 'night_amber') {
   scene.background = new THREE.Color(p.sky);
   scene.fog = new THREE.FogExp2(p.fog, p.fogD);
 
-  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 1.18);
+  const hemi = new THREE.HemisphereLight(p.hemiTop, p.hemiBot, 0.48);
   scene.add(hemi);
 
   const key = new THREE.DirectionalLight(p.keyCol, p.keyInt);
-  key.position.set(2.8, 4.6, 5.2);
+  key.position.set(-3.4, 3.6, 3.8);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
 
   const faceFill = new THREE.DirectionalLight(p.fillCol, p.fillInt);
-  faceFill.position.set(-1.6, 2.0, 5.4);
+  faceFill.position.set(2.2, 1.4, 4.2);
   scene.add(faceFill);
 
   const rim = new THREE.DirectionalLight(p.rimCol, p.rimInt);
-  rim.position.set(-3.2, 3.8, -3.8);
+  rim.position.set(4.2, 3.4, -3.6);
   scene.add(rim);
 
   return { hemi, key, faceFill, rim };
