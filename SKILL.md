@@ -229,21 +229,25 @@ Output:
 1. **Cast & Voice Sheet (Markdown Table):**
    - For **Multi-Voice:** `Character | Age | Personality | Outfit & Colors | ElevenLabs Voice | Voice ID`
    - For **Single Narrator:** Show `**🎙️ NARRATOR → Voice Name | Voice ID**`
-   - Always include right below the Voice Sheet:
-     > 🎙️ **Generate Studio Voices on ElevenLabs:** https://zapiwala.ai/s/ipR4S
+   - **DO NOT** put the ElevenLabs link here after the Cast & Voice Sheet.
 2. **Spoken Dialogue Blocks (STRICT CLEAN FORMAT):**
    - Inside every code block: **ONLY spoken words** (plus inline ElevenLabs expression tags like `[panicked]`, `[whispers]`, `[laughs]` **ONLY if the user selected Expression Tags in Step 6B**; if they chose Simple Clean Dialogue, include **ZERO** bracket tags).
    - **Clean Header Rule (NO EXTRA CLUTTER):** Put ONLY the character name, Voice Name, and Voice ID above each block—do NOT add extra mood/tone descriptions or labels!
      - *Single Narrator:* `**🎙️ NARRATOR → Voice Name | Voice ID**` above ONE clean code block (or ~2-min parts for long-form).
      - *Multi-Voice:* `**1. 🎙️ CHARACTER_NAME → Voice Name | Voice ID**` above EVERY block (using the exact same Voice Name & Voice ID locked in the Cast Table). Never two consecutive blocks by the same character.
 
-After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
+After delivering the Dialogue Sheet, pause at **Director Checkpoint 2 (Multi-Voice Audio Studio)** and ask the user to choose:
 1. **Free Built-In Multi-Voice (`edge-tts`) ★** — 100% free, zero API key needed. Type **`voice`** to generate free neural multi-voice audio right now *(any `[expression]` tags are automatically stripped for `edge-tts` and captions)*.
-2. **Auto-Generate via ElevenLabs MCP / API Key (https://zapiwala.ai/s/ipR4S)** — Automatically synthesizes every character's exact locked Voice ID using **Eleven v4 (`eleven_v4`) by default** (automatically falling back to **`eleven_v3`** → **`eleven_multilingual_v2`** if an account doesn't have v4 access) + exact word timestamps!
+2. **Auto-Generate via ElevenLabs MCP / API Key** — Automatically synthesizes every character's exact locked Voice ID using **Eleven v4 (`eleven_v4`) by default** (automatically falling back to **`eleven_v3`** → **`eleven_multilingual_v2`** if an account doesn't have v4 access) + exact word timestamps!
    - If **ElevenLabs MCP** (`elevenlabs-mcp`) is connected in this chat, call its `text_to_speech` tool per turn and stitch into `W/work/voice.wav`.
    - Or if `ELEVENLABS_API_KEY` is set (or the user pastes their key for this session), run `ELEVENLABS_API_KEY=<key> python3 scripts/generate_voices.py --script W/script.json --elevenlabs --out W/work/` (never echo or save the user's API key into git/files!).
-3. **Manual ElevenLabs MP3 Upload (Best for Mobile)** — Open https://zapiwala.ai/s/ipR4S, assign each character's Voice ID above, export ONE combined MP3, and upload it here for automatic lip-sync & caption alignment.
+3. **Manual ElevenLabs MP3 Upload (Best for Mobile)** — Assign each character's Voice ID above in ElevenLabs, export ONE combined MP3, and upload it here for automatic lip-sync & caption alignment.
 4. **Edit Script (`edit`)** — Tweak any line, character, or twist first.
+
+**ElevenLabs Link Placement & External Browser Rule (STRICT):**
+- Place the ElevenLabs link **ONLY ONCE — right AFTER the Dialogue Sheet AND AFTER all audio options above** (never after the Cast Sheet, and never inside the in-app sidepanel):
+  > 🎙️ **Generate Studio Voices on ElevenLabs (External Browser):** [https://zapiwala.ai/s/ipR4S](https://zapiwala.ai/s/ipR4S) *(Open in your system browser — or reply **`3`** and I will launch it directly in your browser!)*
+- **External Browser Launch Rule:** Whenever the user replies **`3`** (or asks to open ElevenLabs) on PC/Mac, **NEVER** open `https://zapiwala.ai/s/ipR4S` in the in-app browser sidepanel — always open it in the user's default external system browser using `open "https://zapiwala.ai/s/ipR4S"` (macOS), `start "" "https://zapiwala.ai/s/ipR4S"` (Windows), or `xdg-open "https://zapiwala.ai/s/ipR4S"` (Linux).
 
 ---
 
