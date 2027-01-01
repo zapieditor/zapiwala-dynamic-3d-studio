@@ -324,15 +324,15 @@ function drawVectorFace(ctx, w, h, spec, state) {
     ctx.fill();
   }
 
-  // 7. Fluid Vector Lip-Sync Mouth (smooth curved lips + soft white teeth arc + pink tongue!)
-  const my = cy + (spec.mustache ? 55 : 50);
-  const m = mouthOpen < 0.08 ? 0 : mouthOpen;
-  const open = Math.min(1.0, m * 0.95 + (mood === 'shock' ? 0.55 : (mood === 'laugh' ? 0.35 : 0)));
-  const mw = 23 - open * 3;
-  const mh = 3 + open * 17;
-  const lipHex = isFem ? '#c44642' : '#944338';
+  // 7. Fluid Vector Lip-Sync Mouth (cleanly below 3D mustache + expressive syllable animation!)
+  const my = cy + (spec.mustache ? 68 : 54);
+  const rawM = mouthOpen < 0.03 ? 0 : mouthOpen;
+  const open = Math.min(1.0, rawM * 1.15 + (mood === 'shock' ? 0.55 : (mood === 'laugh' ? 0.35 : 0)));
+  const mw = 26 - open * 3;
+  const mh = 4 + open * 26;
+  const lipHex = isFem ? '#c44642' : '#8f3b32';
 
-  if (open < 0.08) {
+  if (open < 0.06) {
     // Clean expressive closed mouth curve (smile / worry / neutral)
     const curve = (mood === 'happy' || mood === 'smirk') ? 7 : ((mood === 'fear' || mood === 'worry' || mood === 'angry') ? -6 : 2);
     ctx.strokeStyle = lipHex;
@@ -744,7 +744,12 @@ export function createZapiCharacter(spec = {}) {
   root.userData.setPose = (t, opts = {}) => {
     const mood = opts.mood ?? 'normal';
     const act = opts.act ?? 'idle';
-    const mouthOpen = opts.mouthOpen ?? 0;
+    let mouthOpen = opts.mouthOpen ?? 0;
+    if (opts.speaking) {
+      // Natural syllable-modulated speech floor so lips NEVER freeze shut on soft words!
+      const syl = 0.24 + 0.36 * Math.abs(Math.sin(t * 15.2 + Math.sin(t * 4.3)));
+      mouthOpen = Math.min(1.0, Math.max(mouthOpen * 1.55, syl));
+    }
     const blink = opts.blink ?? ((t % 3.9) > 3.78 ? 1 : 0);
 
     drawVectorFace(faceCtx, 1024, 512, spec, {
