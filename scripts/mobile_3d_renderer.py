@@ -605,7 +605,7 @@ def main():
     p.add_argument("--scene", required=True)
     p.add_argument("--timeline", help="Optional voice_timeline.json")
     p.add_argument("--audio", help="Optional master_audio.m4a for muxing & lip-sync")
-    p.add_argument("--mode", choices=["cast", "sheet", "render"], default="render")
+    p.add_argument("--mode", choices=["cast", "cast4", "sheet", "render"], default="render")
     p.add_argument("--out", required=True)
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--fast", action="store_true", help="Render at 720p for ultra-fast mobile turnaround")
@@ -624,7 +624,7 @@ def main():
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if args.mode == "cast":
+    if args.mode in ("cast", "cast4"):
         cast = scene.get("cast", {})
         names = list(cast.keys())
         chars = {}
@@ -632,9 +632,35 @@ def main():
             xp = (i - (len(names) - 1) * 0.5) * 1.15
             chars[nm] = {"pos": [xp, 0.0, 0.0], "face": 0.0, "act": "idle", "mood": "happy"}
         shot = {"t0": 0.0, "t1": 1.0, "env": scene.get("env", "village"), "tod": "day", "eye": [0.0, 1.35, 3.6 + 0.5 * len(names)], "at": [0.0, 1.15, 0.0], "chars": chars, "hand": 0.0}
-        img = render_frame(scene, shot, 0.2, 1280, 720, show_hud=False)
-        img.save(out_path)
-        print(f"OK: Cast sheet saved -> {out_path}")
+        if args.mode == "cast":
+            img = render_frame(scene, shot, 0.2, 1280, 720, show_hud=False)
+            img.save(out_path)
+            print(f"OK: Cast sheet saved -> {out_path}")
+            return
+
+        # 4-Option 2x2 Character Cast Sheet Selector (cast_options_4x.png)
+        presets = [
+            ("OPTION 1: CLASSIC VIBRANT FAMILY", [("#2563eb", "#1e293b", "#facc15"), ("#eab308", "#be185d", "#f59e0b"), ("#7c3aed", "#312e81", "#facc15"), ("#ea580c", "#1e3a8a", "#fef08a")]),
+            ("OPTION 2: MODERN URBAN / STREETWEAR", [("#0f766e", "#111827", "#38bdf8"), ("#e11d48", "#1f2937", "#fda4af"), ("#2563eb", "#0f172a", "#93c5fd"), ("#f59e0b", "#1e293b", "#fde047")]),
+            ("OPTION 3: TRADITIONAL / CULTURAL", [("#b45309", "#451a03", "#fde047"), ("#be123c", "#881337", "#facc15"), ("#047857", "#064e3b", "#fde68a"), ("#d97706", "#78350f", "#fef08a")]),
+            ("OPTION 4: HIGH-POP SHORTS CONTRAST", [("#ef4444", "#1d4ed8", "#fde047"), ("#ec4899", "#4c1d95", "#fef08a"), ("#06b6d4", "#1e1b4b", "#facc15"), ("#84cc16", "#1e3a8a", "#ffffff")]),
+        ]
+        pw, ph = 960, 540
+        grid = Image.new("RGB", (pw * 2, ph * 2), (10, 14, 24))
+        for idx, (label, palette) in enumerate(presets):
+            var_scene = json.loads(json.dumps(scene))
+            for ci, nm in enumerate(names):
+                c1, c2, c3 = palette[ci % len(palette)]
+                var_scene["cast"][nm]["c1"] = c1
+                var_scene["cast"][nm]["c2"] = c2
+                var_scene["cast"][nm]["c3"] = c3
+            panel = render_frame(var_scene, shot, 0.2, pw, ph, show_hud=False)
+            d = ImageDraw.Draw(panel)
+            d.rounded_rectangle([18, 16, 560, 64], radius=12, fill=(15, 23, 42), outline=(250, 204, 21), width=3)
+            d.text((34, 28), label, fill=(250, 204, 21), font=load_font(22))
+            grid.paste(panel, ((idx % 2) * pw, (idx // 2) * ph))
+        grid.save(out_path)
+        print(f"OK: 4-Option Cast Sheet saved -> {out_path}")
         return
 
     shots = scene["shots"]

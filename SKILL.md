@@ -270,11 +270,22 @@ Check once silently:
 - **Path C (Manual User Audio — ElevenLabs / Recorded MP3):** Run `scripts/generate_voices.py --script W/script.json --align AUDIO.mp3 --out W/work/` to normalize and align every line to exact millisecond timestamps.
 - Show a crisp 1-line confirmation of total audio duration and line count (and for Path A, also share `W/work/final_voice.mp3` so the user can listen anytime), then proceed to Checkpoint 3 once approved.
 
-### Checkpoint 3 — 3D Cast Approval Gate (`cast_sheet.png`)
-- **PC Mode (MANDATORY HIGH-CRAFT ENGINE):** Always import and use the prebuilt studio library **`engine/zapi_studio_3d.js`** (`createZapiCharacter`, `setupCinematicLights`, `toonMat`, `withOutline`, `makePatternTexture`) with Three.js (`ACESFilmicToneMapping`, `antialias: true`, `48×36` sculpted heads with **3D sculpted rounded noses**, **3D curved mustaches**, **3D glossy panic sweat drops** (`opts.sweat: true`), **3D collar & wrist cuff rings** (`collarColor`, `cuffColor`), **round 3D glasses with nose bridge & temple arms**, **pearl/gold stud earrings** (`earringColor`), **thick segmented `front_braid` with gold ties**, **`spiky_kid` tufts**, **closed-eyes `'relief'` mood**, **streaming `tears: true`**, smooth `LatheGeometry` torsos with `checks` / `floral` / `dots` / `stripes` patterns, and **real 5-finger articulated hands** supporting `'steer'`, `'shift_gear'`, `'stop_hand'`, `'point_up'`, `'hold_bottle'`, `'panic'`, `'talk'`). **STRICT BAN:** Never use `flatShading: true`, low-poly faceted spheres, boxy torsos, flat 2D noses, or ball mittens!
-- **Mobile/Cloud Mode:** Define `cast` in `W/scene.json` and run `python3 scripts/mobile_3d_renderer.py --scene W/scene.json --mode cast --out W/work/cast_sheet.png`.
-- Inspect `W/work/cast_sheet.png` visually (`read_file`), fix any obvious glitches yourself, and **show `cast_sheet.png` to the user and pause**:
-  > *"⚡ **Checkpoint 3 — 3D Cast Review:** Reply **`approve`** to lock this cast, or tell me any character's outfit, hair, or colors to tweak!"*
+### Checkpoint 3 — 4-Option 3D Cast Sheet Selector (`cast_options_4x.png`)
+Always generate **4 distinct character style variations** (all culturally matched to the user's Step 2 Video Language & Step 3 Country/Location!) arranged in a crisp labeled **2×2 comparison grid (`W/work/cast_options_4x.png`)**:
+- **Option 1 — Classic Vibrant Family ★** *(checked shirts, floral/dot/striped outfits, classic hair & accessories)*
+- **Option 2 — Modern Urban / Streetwear** *(hoodies, jackets, trendy glasses, contemporary hairstyles & bold urban colors)*
+- **Option 3 — Traditional / Cultural Heritage** *(rich regional/festive attire, traditional colors & cultural accessories)*
+- **Option 4 — High-Pop Shorts Contrast** *(ultra-vivid color-blocked outfits & bold playful accessories for maximum scroll-stop)*
+
+- **PC Mode (MANDATORY HIGH-CRAFT ENGINE):** Always import and use the prebuilt studio library **`engine/zapi_studio_3d.js`** (`createZapiCharacter`, `createRoundedBox`, `setupCinematicLights`, `toonMat`, `makePatternTexture`) with Three.js (`ACESFilmicToneMapping`, `antialias: true`, `48×36` sculpted heads with **3D sculpted rounded noses**, **3D curved mustaches**, **3D glossy panic sweat drops** (`opts.sweat: true`), **3D collar & wrist cuff rings** (`collarColor`, `cuffColor`), **round 3D glasses with nose bridge & temple arms**, **pearl/gold stud earrings** (`earringColor`), **thick segmented `front_braid` with gold ties**, **`spiky_kid` tufts**, **closed-eyes `'relief'` mood**, **streaming `tears: true`**, smooth organic rounded torsos with `checks` / `floral` / `dots` / `stripes` patterns, **90° seated legs** (`seated: true`), and **real 5-finger articulated hands** supporting `'steer'`, `'shift_gear'`, `'stop_hand'`, `'point_up'`, `'hold_bottle'`, `'plead_hands'`, `'hand_mouth'`, `'clap'`, `'talk'`). Render all 4 style presets into `W/work/cast_options_4x.png` with clear labels (`OPTION 1` – `OPTION 4`). **STRICT BAN:** Never use `flatShading: true`, low-poly faceted spheres, boxy torsos, flat 2D noses, or ball mittens!
+- **Mobile/Cloud Mode:** Define `cast` in `W/scene.json` and run `python3 scripts/mobile_3d_renderer.py --scene W/scene.json --mode cast4 --out W/work/cast_options_4x.png`.
+- Inspect `W/work/cast_options_4x.png` visually (`read_file`), fix any obvious glitches yourself, and **show `cast_options_4x.png` to the user and pause**:
+  > *"⚡ **Checkpoint 3 — Choose Your 3D Character Cast (`1` / `2` / `3` / `4`):***
+  > *1. **Option 1 — Classic Vibrant Family ★***
+  > *2. **Option 2 — Modern Urban / Streetwear***
+  > *3. **Option 3 — Traditional / Cultural Heritage***
+  > *4. **Option 4 — High-Pop Shorts Contrast***
+  > *Reply **`1`**, **`2`**, **`3`**, or **`4`** to lock that cast (or mix & match like `Option 2 outfits + Option 1 hair`)!"*
 
 ### Checkpoint 4 — Storyboard, Camera & HUD Approval Gate (`shot_sheet.png`)
 Build `W/scene/world.js` + `W/scene/director.js` (PC) or `shots` + `hud` in `W/scene.json` (Mobile) matching the Step 3 **Country & Location Setting**.
