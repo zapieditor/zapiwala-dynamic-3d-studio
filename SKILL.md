@@ -1,6 +1,6 @@
 ---
 name: zapiwala-dynamic-3d-studio
-description: Zapiwala Dynamic 3D Studio — All-in-one dynamic multilingual 3D Story Script & Video Production Studio. Guides the user through an 8-step dynamic wizard (Chat Language → Video Language → Country & Location Setting → Duration → 5 Viral Topic Ideas → Single/Multi Voice & Expression Tags → Channel Name 3D Branding → Aspect Ratio), generates a high-retention dilemma story script with verified ElevenLabs Voice IDs, and builds a finished 1080p 3D toon animated MP4 (9:16 or 16:9) with Dynamic Vector-Face Three.js characters, in-world channel branding, lip-sync, ElevenLabs v4/v3/v2 or free edge-tts audio, editorial HUD cards, word-synced captions, procedural SFX/music (-14 LUFS), and automated visual QA.
+description: Zapiwala Dynamic 3D Studio — All-in-one dynamic multilingual 3D Story Script & Video Production Studio. Guides the user through an 8-step dynamic wizard (Chat Language → Video Language → Country & Location Setting → Duration → 5 Viral Topic Ideas → Single/Multi Voice & Expression Tags → Channel Name 3D Branding → Aspect Ratio), generates a high-retention dilemma story script with verified ElevenLabs Voice IDs, builds a finished 1080p 3D toon animated MP4 (9:16 or 16:9) with 4-Option Cast Selection, Dynamic Vector-Face Three.js characters, in-world channel branding, lip-sync, ElevenLabs v4/v3/v2 or free edge-tts audio, editorial HUD cards, word-synced captions, procedural SFX/music (-14 LUFS), automated visual QA, and a 2-Option Viral Thumbnail Studio.
 ---
 
 # ⚡ ZAPIWALA DYNAMIC 3D STUDIO (ALL-IN-ONE SKILL)
@@ -247,7 +247,7 @@ After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio
 
 ---
 
-## PART 2 — END-TO-END 3D TOON VIDEO PRODUCTION ENGINE (5 DIRECTOR CHECKPOINTS)
+## PART 2 — END-TO-END 3D TOON VIDEO PRODUCTION ENGINE (6 DIRECTOR CHECKPOINTS)
 
 **Interactive Quality-Gate Rule:** By default, ALWAYS pause at each Director Checkpoint below and wait for the user's approval or tweak before moving to the next stage (unless the user explicitly types `auto-render` to skip gates).
 
@@ -335,4 +335,31 @@ Once confirmed:
 2. Render deterministic 30fps frames and mux with FFmpeg (`libx264`, `crf 19`, `yuv420p`, `+faststart`) into `W/<seo-title>.mp4`.
 3. Extract 6 final QA frames across the video (`0s`, `20%`, `40%`, `60%`, `80%`, `end`) and inspect visually.
 4. Auto-reveal the finished MP4 in Finder/Explorer on PC/Mac (`open -R` / `explorer /select,`), or present the downloadable MP4 directly in chat on Mobile.
-5. Deliver the file along with a ready-to-upload **Viral Title, Short Description, 5 Hashtags**, plus a note that the user can request a tweak to any individual shot afterward without re-rendering untouched scenes, and close with `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO`.
+5. Deliver the file along with a ready-to-upload **Viral Title, Short Description, 5 Hashtags**, plus a note that the user can request a tweak to any individual shot afterward without re-rendering untouched scenes — then automatically move straight into **Checkpoint 6 (Viral 2-Option Thumbnail Studio)**!
+
+### Checkpoint 6 — Viral 2-Option Thumbnail Studio (`thumbnails_2x_preview.jpg`)
+Immediately after delivering the finished MP4, generate **2 scroll-stopping viral thumbnails** (100% local, zero API/quota needed, works on PC, Mac & Mobile!) in the proven high-CTR dilemma style:
+- **Option 1 — Classic Bold Hook (`thumbnail_option_1.jpg`):** Dramatic character close-up frame + bold white setup line + huge yellow outlined punchy question at top (e.g., `KOI PEECHA KAR RAHA HAI / GHAR JAOGE?`).
+- **Option 2 — Dilemma Pill Hook (`thumbnail_option_2.jpg`):** High-tension action/wide crisis frame + bold white setup + huge yellow hook + crisp rounded white dilemma pill below (e.g., `GAADI / ROKOGE? / [YA 112 KAROGE?]`).
+
+1. Run `scripts/generate_thumbnails.py`:
+   ```bash
+   python3 scripts/generate_thumbnails.py \
+     --video W/<seo-title>.mp4 \
+     --out-dir W/work/thumbnails \
+     --t1 <dramatic_closeup_sec> --t2 <high_tension_climax_sec> \
+     --top1 "<SHORT WHITE SETUP IN VIDEO LANGUAGE>" \
+     --big1 "<HUGE YELLOW HOOK QUESTION?>" \
+     --top2 "<SHORT WHITE SETUP 2>" \
+     --big2 "<HUGE YELLOW HOOK 2?>" \
+     --pill2 "<YA ALTERNATIVE CHOICE?>" \
+     --channel "<Step7ChannelName>"
+   ```
+   *(Tip: whenever clean pre-HUD 3D plates are available, pass `--img1` / `--img2` for ultra-clean frames with zero subtitles!)*
+2. Inspect `W/work/thumbnails/thumbnails_2x_preview.jpg` visually (`read_file`) to confirm bold readability, zero clipping, and punchy contrast.
+3. Show `thumbnails_2x_preview.jpg` to the user and pause so they can pick the winner:
+   > *"⚡ **Checkpoint 6 — Choose Your Viral Thumbnail (`1` / `2`):***
+   > *1. **Option 1 — Classic Bold Hook ★** (`thumbnail_option_1.jpg`)*
+   > *2. **Option 2 — Dilemma Pill Hook** (`thumbnail_option_2.jpg`)*
+   > *Reply **`1`** or **`2`** to lock & export your final thumbnail (or tell me custom text/moment to regenerate)!"*
+4. Once the user picks `1` or `2`, copy their chosen thumbnail to `W/<seo-title>-thumbnail.jpg`, reveal/deliver it alongside the MP4, and close with `# ⚡ ZAPIWALA DYNAMIC 3D STUDIO`.
