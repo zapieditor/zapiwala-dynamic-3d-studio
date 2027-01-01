@@ -251,13 +251,13 @@ After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio
 
 **Interactive Quality-Gate Rule:** By default, ALWAYS pause at each Director Checkpoint below and wait for the user's approval or tweak before moving to the next stage (unless the user explicitly types `auto-render` to skip gates).
 
-### Stage 0 — Automatic Environment Detection (3-Tier: Blender EEVEE → Three.js WebGL → Pure-Python Mobile)
+### Stage 0 — Automatic Environment Detection (PC/Mac Three.js WebGL ★ vs. Mobile Pure-Python)
 Check once silently:
 1. Verify `ffmpeg`, `python3`, `numpy`, and `PIL` (`Pillow`) are available (`pip install --break-system-packages numpy pillow edge-tts` if missing).
-2. Auto-detect the highest-quality rendering backend available on the user's device:
-   - **Tier 1 — Blender 5.x EEVEE Metal/GPU Cinema-3D (`engine/zapi_blender_eevee.py`) ★ PREFERRED on PC/Mac:** If `/Applications/Blender.app/Contents/MacOS/Blender` or `blender` is installed, use **`engine/zapi_blender_eevee.py`** (true hardware Subdivision Surface + Bevel Modifiers, Principled BSDF subsurface skin shading, real 3D recessed vertical-oval eyeballs & eyelids, GTAO ambient occlusion, real soft shadows, warm-key + cool-blue rim Pixar lighting, and parallel Pillow pixel-accurate broadcast HUD).
-   - **Tier 2 — Three.js WebGL + Headless Chrome (`engine/zapi_studio_3d.js`):** If Blender is not installed but Chrome/Chromium + Node are available, use `engine/zapi_studio_3d.js` with `createRoundedBox` beveled geometry and Pixar warm-key/cool-rim lighting.
-   - **Tier 3 — Pure-Python Mobile 3D Renderer (`scripts/mobile_3d_renderer.py`):** If neither Blender nor Chrome is available (Claude Mobile / Cloud Linux container), automatically switch to `scripts/mobile_3d_renderer.py` — zero Chrome, zero Blender, zero GPU needed!
+2. Auto-detect the best rendering backend available on the user's device:
+   - **PC / Mac Mode ★ DEFAULT (`engine/zapi_studio_3d.js` — Three.js WebGL + Headless Chrome):** Whenever Chrome/Chromium + Node are available, use **`engine/zapi_studio_3d.js`** (100% pure code, ~80-second 1080p renders, soft `createRoundedBox` beveled vehicles/furniture, organic rounded torsos, tall Pixar oval eyes with warm amber iris, 3D sculpted nose/mustache/glasses/front_braid/spiky_kid hair, 5-finger hands, seated 90° legs, warm-key + cool-blue rim lighting, zero Blender install needed).
+   - **Mobile / Cloud Mode (`scripts/mobile_3d_renderer.py` — Pure-Python 3D):** If Chrome is NOT available (Claude Mobile / Cloud Linux container), automatically switch to `scripts/mobile_3d_renderer.py` — zero Chrome, zero Blender, zero GPU needed!
+   - *(Optional Blender 5.x EEVEE helper is also included in `engine/zapi_blender_eevee.py` only if the user explicitly asks to render in Blender.)*
 
 ### Checkpoint 2 — Audio Generation & Timing Lock (`voice.wav` + `voice_timeline.json`)
 - **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language.
