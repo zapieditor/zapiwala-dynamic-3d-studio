@@ -291,20 +291,14 @@ function drawVectorFace(ctx, w, h, spec, state) {
     ctx.fill();
   }
 
-  // 5. Delicate Painterly Tiny Button Nose (just a soft curved stroke & warm highlight — NO blocky cone!)
-  ctx.strokeStyle = 'rgba(72, 34, 18, 0.55)';
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = 'round';
+  // 5. Subtle soft nose-base shadow under the real 3D sculpted nose mesh
+  ctx.fillStyle = 'rgba(72, 34, 18, 0.16)';
   ctx.beginPath();
-  ctx.arc(cx, cy + 22, 8.5, Math.PI * 0.12, Math.PI * 0.78);
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255, 240, 220, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(cx - 2, cy + 19, 4.5, 2.8, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 28, 12, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 6. Optional Curved Mustache
-  if (spec.mustache) {
+  // (3D sculpted curved mustache mesh sits on headGroup when spec.mustache is true — no duplicate 2D mustache!)
+  if (false && spec.mustache) {
     ctx.fillStyle = spec.hairColor ?? '#1e1410';
     ctx.beginPath();
     ctx.moveTo(cx, cy + 36);
@@ -509,24 +503,24 @@ export function createZapiCharacter(spec = {}) {
   const headMesh = withOutline(new THREE.Mesh(headGeo, headMat), 0.008);
   headGroup.add(headMesh);
 
-  // 3D Sculpted Rounded Nose (catches warm key light & casts real 3D form!)
-  const noseGeo = new THREE.SphereGeometry(0.032, 20, 16);
-  noseGeo.scale(0.86, 1.04, 0.92);
-  const noseMesh = withOutline(new THREE.Mesh(noseGeo, skinMat), 0.016);
-  noseMesh.position.set(0, -0.042, 0.214);
+  // 3D Sculpted Rounded Nose (NO harsh black outline — blends smoothly into warm 3D skin!)
+  const noseGeo = new THREE.SphereGeometry(0.028, 20, 16);
+  noseGeo.scale(0.84, 1.06, 0.90);
+  const noseMesh = new THREE.Mesh(noseGeo, skinMat);
+  noseMesh.position.set(0, -0.038, 0.214);
   headGroup.add(noseMesh);
 
   // 3D Sculpted Curved Mustache (when spec.mustache is true)
   if (spec.mustache) {
-    const stacheMat = toonMat(spec.hairColor ?? '#261812', { roughness: 0.65 });
+    const stacheMat = toonMat(spec.hairColor ?? '#2a1a14', { roughness: 0.65 });
     const stacheCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.072, -0.098, 0.200),
-      new THREE.Vector3(-0.032, -0.082, 0.218),
-      new THREE.Vector3(0.0, -0.080, 0.222),
-      new THREE.Vector3(0.032, -0.082, 0.218),
-      new THREE.Vector3(0.072, -0.098, 0.200),
+      new THREE.Vector3(-0.068, -0.094, 0.198),
+      new THREE.Vector3(-0.030, -0.080, 0.216),
+      new THREE.Vector3(0.0, -0.078, 0.220),
+      new THREE.Vector3(0.030, -0.080, 0.216),
+      new THREE.Vector3(0.068, -0.094, 0.198),
     ]);
-    const stacheMesh = withOutline(new THREE.Mesh(new THREE.TubeGeometry(stacheCurve, 18, 0.015, 10, false), stacheMat), 0.014);
+    const stacheMesh = new THREE.Mesh(new THREE.TubeGeometry(stacheCurve, 18, 0.014, 10, false), stacheMat);
     headGroup.add(stacheMesh);
   }
 
@@ -612,11 +606,11 @@ export function createZapiCharacter(spec = {}) {
       headGroup.add(bun);
     } else if (hairStyle === 'front_braid') {
       for (let i = 0; i < 6; i++) {
-        const seg = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.048 - i * 0.004, 16, 12), hairMat), 0.014);
-        seg.position.set(-0.155 - i * 0.004, -0.07 - i * 0.072, 0.09 + i * 0.014);
+        const seg = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.036 - i * 0.0025, 16, 12), hairMat), 0.010);
+        seg.position.set(-0.155 - i * 0.003, -0.08 - i * 0.056, 0.085 + i * 0.010);
         headGroup.add(seg);
         if (i === 1 || i === 4) {
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.010, 8, 16), toonMat('#facc15', { roughness: 0.3 }));
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 16), toonMat('#eab308', { roughness: 0.35 }));
           tie.rotation.x = Math.PI * 0.5;
           tie.position.copy(seg.position);
           headGroup.add(tie);
@@ -731,8 +725,8 @@ export function createZapiCharacter(spec = {}) {
     } else if (act === 'shift_gear') {
       arms.L.shoulder.rotation.set(-0.88, 0.14, -0.14);
       arms.L.elbow.rotation.set(-0.52, 0, 0);
-      arms.R.shoulder.rotation.set(-0.42, -0.22, 0.36);
-      arms.R.elbow.rotation.set(-0.45, 0, 0);
+      arms.R.shoulder.rotation.set(-0.62, 0.32, 0.42);
+      arms.R.elbow.rotation.set(-0.32, 0, 0);
     } else if (act === 'stop_hand') {
       arms.R.shoulder.rotation.set(-1.15, 0, 0.22);
       arms.R.elbow.rotation.set(-0.65, 0, 0);
