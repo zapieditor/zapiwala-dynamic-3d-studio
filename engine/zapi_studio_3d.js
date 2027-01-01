@@ -178,116 +178,131 @@ function drawVectorFace(ctx, w, h, spec, state) {
     ctx.beginPath(); ctx.arc(bx, by, 32, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 2. Expressive Vector Eyes (curved almond/round sclera + lash wing + glossy brown iris)
+  // 2. Tall Expressive Pixar Oval Eyes (large crisp sclera + warm amber iris + worry lines!)
   for (const sd of [-1, 1]) {
-    const ex = cx + sd * 44;
-    const ey = cy - 6;
-    const rx = (mood === 'fear' || mood === 'shock') ? 27 : 25;
-    const ry = (mood === 'fear' || mood === 'shock') ? 29 : 25;
+    const ex = cx + sd * 46;
+    const ey = cy - 8;
+    const rx = (mood === 'fear' || mood === 'shock') ? 35 : 32;
+    const ry = (mood === 'fear' || mood === 'shock') ? 47 : 40;
 
     if (blink > 0.75 || mood === 'relief') {
-      // Soft closed-eye curved lid + subtle upper crease (matches relief sigh!)
       ctx.strokeStyle = '#18111c';
       ctx.lineWidth = 5.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(ex - rx * 0.85, ey + 4);
-      ctx.quadraticCurveTo(ex, ey + 15, ex + rx * 0.85, ey + 4);
+      ctx.moveTo(ex - rx * 0.80, ey + 6);
+      ctx.quadraticCurveTo(ex, ey + 18, ex + rx * 0.80, ey + 6);
       ctx.stroke();
       ctx.strokeStyle = 'rgba(85, 42, 22, 0.35)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(ex - rx * 0.70, ey - 10);
-      ctx.quadraticCurveTo(ex, ey - 18, ex + rx * 0.70, ey - 10);
+      ctx.moveTo(ex - rx * 0.65, ey - 10);
+      ctx.quadraticCurveTo(ex, ey - 20, ex + rx * 0.65, ey - 10);
       ctx.stroke();
     } else {
-      // White sclera
+      // Bright white vertical-oval sclera
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Clip iris inside eye
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(ex, ey, rx - 1, ry - 1, 0, 0, Math.PI * 2);
       ctx.clip();
 
       const ix = ex + gazeX;
-      const iy = ey + gazeY;
-      const irisR = (mood === 'fear' || mood === 'shock') ? 14.5 : 16.5;
-      const pupilR = (mood === 'fear' || mood === 'shock') ? 7.5 : 9.2;
+      const iy = ey + gazeY - (mood === 'fear' ? 4 : 0);
+      const irisR = (mood === 'fear' || mood === 'shock') ? 16.5 : 19.0;
+      const pupilR = (mood === 'fear' || mood === 'shock') ? 8.2 : 10.2;
 
-      // Iris gradient
+      // Rich warm amber-brown iris gradient (exact match to RQItA4oGR2E!)
       const ig = ctx.createRadialGradient(ix, iy - 3, 2, ix, iy, irisR);
-      ig.addColorStop(0, spec.eyeColor ?? '#6d411c');
-      ig.addColorStop(1, '#261408');
+      ig.addColorStop(0, spec.eyeColor ?? '#b46522');
+      ig.addColorStop(0.65, '#7c3c12');
+      ig.addColorStop(1, '#2a1206');
       ctx.fillStyle = ig;
       ctx.beginPath(); ctx.arc(ix, iy, irisR, 0, Math.PI * 2); ctx.fill();
 
-      // Pupil
       ctx.fillStyle = '#0e0a10';
       ctx.beginPath(); ctx.arc(ix, iy, pupilR, 0, Math.PI * 2); ctx.fill();
 
-      // Dual glossy catchlights
+      // Glossy catchlights
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(ix - irisR * 0.34, iy - irisR * 0.34, 4.4, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(ix + irisR * 0.28, iy + irisR * 0.26, 2.0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ix - irisR * 0.36, iy - irisR * 0.36, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ix + irisR * 0.30, iy + irisR * 0.28, 2.4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       // Thin crisp eye outline + expressive upper lash & subtle feminine wing
       ctx.strokeStyle = '#18111c';
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.lineWidth = isFem ? 5.2 : 3.8;
+      ctx.lineWidth = isFem ? 5.2 : 4.0;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.ellipse(ex, ey, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.ellipse(ex, ey, rx, ry, 0, Math.PI * 1.12, Math.PI * 1.88);
       ctx.stroke();
 
       if (isFem) {
         ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(ex + sd * (rx - 2), ey - 6);
-        ctx.lineTo(ex + sd * (rx + 7), ey - 12);
+        ctx.moveTo(ex + sd * (rx - 2), ey - 14);
+        ctx.lineTo(ex + sd * (rx + 9), ey - 22);
         ctx.stroke();
       }
     }
 
-    // Optional Streaming Emotional Tears (for high-stakes panic / crying beats!)
+    // Glossy teardrop-tipped emotional tear streams (exact match to Chintu!)
     if (state.tears) {
-      const tg = ctx.createLinearGradient(ex, ey + ry, ex, ey + ry + 56);
-      tg.addColorStop(0, 'rgba(215, 245, 255, 0.92)');
-      tg.addColorStop(1, 'rgba(125, 211, 252, 0.25)');
+      const tg = ctx.createLinearGradient(ex, ey + ry, ex, ey + ry + 58);
+      tg.addColorStop(0, 'rgba(225, 248, 255, 0.95)');
+      tg.addColorStop(1, 'rgba(180, 232, 255, 0.78)');
       ctx.strokeStyle = tg;
-      ctx.lineWidth = 7.5;
+      ctx.lineWidth = 8.0;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(ex + sd * 4, ey + ry - 2);
-      ctx.quadraticCurveTo(ex + sd * 10, ey + ry + 26, ex + sd * 6, ey + ry + 52);
+      ctx.moveTo(ex + sd * 3, ey + ry - 3);
+      ctx.quadraticCurveTo(ex + sd * 9, ey + ry + 26, ex + sd * 6, ey + ry + 52);
       ctx.stroke();
+      ctx.fillStyle = 'rgba(235, 250, 255, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(ex + sd * 6, ey + ry + 54, 6.5, 9.0, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // 3. Curved Expressive Eyebrows
     const by = ey - ry - (mood === 'fear' || mood === 'shock' ? 14 : 10);
-    const tilt = mood === 'angry' ? 9 : ((mood === 'fear' || mood === 'worry') ? -8 : -2);
+    const tilt = mood === 'angry' ? 10 : ((mood === 'fear' || mood === 'worry' || mood === 'shock') ? -10 : -2);
     ctx.strokeStyle = spec.hairColor ?? '#1e1410';
-    ctx.lineWidth = isFem ? 5.0 : 7.5;
+    ctx.lineWidth = isFem ? 5.5 : 8.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(ex - sd * 20, by + tilt * 0.6);
-    ctx.quadraticCurveTo(ex, by - 6, ex + sd * 22, by - tilt * 0.5);
+    ctx.moveTo(ex - sd * 24, by + tilt * 0.6);
+    ctx.quadraticCurveTo(ex, by - 7, ex + sd * 26, by - tilt * 0.5);
     ctx.stroke();
+  }
+
+  // Subtle vertical worry crease lines between eyebrows when panicked
+  if (mood === 'fear' || mood === 'shock' || mood === 'determined') {
+    ctx.strokeStyle = 'rgba(85, 38, 18, 0.42)';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    for (const sd of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + sd * 7, cy - 66);
+      ctx.lineTo(cx + sd * 5, cy - 48);
+      ctx.stroke();
+    }
   }
 
   // 4. Optional Red Bindi
   if (spec.bindi) {
     ctx.fillStyle = '#dc2626';
     ctx.beginPath();
-    ctx.arc(cx, cy - 36, 7.2, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 58, 7.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -610,10 +625,17 @@ export function createZapiCharacter(spec = {}) {
     strap.position.set(0, -0.028, 0.01);
     headGroup.add(strap);
   } else if (hairStyle !== 'bald') {
-    const dome = maybeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.228, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.47), hairMat), 0.007);
-    dome.position.set(0, 0.036, -0.024);
-    dome.rotation.x = -0.34;
+    const dome = maybeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.228, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat), 0.007);
+    dome.position.set(0, 0.044, -0.036);
+    dome.rotation.x = -0.44;
     headGroup.add(dome);
+    // Natural curved temple sideburns (matches Sunil/Chintu/Sunita in RQItA4oGR2E!)
+    for (const sd of [-1, 1]) {
+      const sideburn = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.068, 8, 12), hairMat);
+      sideburn.position.set(sd * 0.194, 0.030, 0.032);
+      sideburn.rotation.z = sd * 0.16;
+      headGroup.add(sideburn);
+    }
     if (hairStyle === 'bun') {
       const bun = maybeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.088, 24, 18), hairMat), 0.010);
       bun.position.set(0, 0.01, -0.244);
@@ -742,7 +764,13 @@ export function createZapiCharacter(spec = {}) {
     const seatRot = opts.seated ? -Math.PI * 0.48 : 0;
     for (const lp of legPivots) lp.rotation.x = seatRot;
 
-    if (act === 'chest_clutch') {
+    if (act === 'plead_hands') {
+      // Exact 0:06 Chintu pose: BOTH forearms raised in front of chest with palms facing inward!
+      arms.R.shoulder.rotation.set(-0.68, -0.22, 0.18);
+      arms.R.elbow.rotation.set(-1.32, 0, -0.25);
+      arms.L.shoulder.rotation.set(-0.68, 0.22, -0.18);
+      arms.L.elbow.rotation.set(-1.32, 0, 0.25);
+    } else if (act === 'chest_clutch') {
       // Exact kissa_labs frightened child pose: right hand clutched to chest, left bent at side!
       arms.R.shoulder.rotation.set(-0.68, -0.35, -0.35);
       arms.R.elbow.rotation.set(-1.35, 0, -0.45);
@@ -777,13 +805,14 @@ export function createZapiCharacter(spec = {}) {
     } else if (act === 'shift_gear') {
       arms.L.shoulder.rotation.set(-0.88, 0.14, -0.14);
       arms.L.elbow.rotation.set(-0.52, 0, 0);
-      arms.R.shoulder.rotation.set(-0.62, 0.32, 0.42);
-      arms.R.elbow.rotation.set(-0.32, 0, 0);
+      arms.R.shoulder.rotation.set(-0.52, -0.32, 0.58);
+      arms.R.elbow.rotation.set(-0.48, 0, -0.18);
     } else if (act === 'stop_hand') {
-      arms.R.shoulder.rotation.set(-1.15, 0, 0.22);
-      arms.R.elbow.rotation.set(-0.65, 0, 0);
-      arms.L.shoulder.rotation.set(-0.35, 0, -0.18);
-      arms.L.elbow.rotation.set(-0.45, 0, 0);
+      // Open 5-finger palm raised up on LEFT side of frame (matches Anamika at 0:13.8!)
+      arms.L.shoulder.rotation.set(-1.15, 0.20, -0.36);
+      arms.L.elbow.rotation.set(-1.25, 0, 0.18);
+      arms.R.shoulder.rotation.set(-0.28, 0, 0.16);
+      arms.R.elbow.rotation.set(-0.45, 0, 0);
     } else if (act === 'point_up') {
       arms.R.shoulder.rotation.set(-1.45, 0, 0.28);
       arms.R.elbow.rotation.set(-0.85, 0, 0);
