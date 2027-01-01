@@ -230,6 +230,20 @@ function drawVectorFace(ctx, w, h, spec, state) {
       }
     }
 
+    // Optional Streaming Emotional Tears (for high-stakes panic / crying beats!)
+    if (state.tears) {
+      const tg = ctx.createLinearGradient(ex, ey + ry, ex, ey + ry + 56);
+      tg.addColorStop(0, 'rgba(215, 245, 255, 0.92)');
+      tg.addColorStop(1, 'rgba(125, 211, 252, 0.25)');
+      ctx.strokeStyle = tg;
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ex + sd * 4, ey + ry - 2);
+      ctx.quadraticCurveTo(ex + sd * 10, ey + ry + 26, ex + sd * 6, ey + ry + 52);
+      ctx.stroke();
+    }
+
     // 3. Curved Expressive Eyebrows
     const by = ey - ry - (mood === 'fear' || mood === 'shock' ? 14 : 10);
     const tilt = mood === 'angry' ? 9 : ((mood === 'fear' || mood === 'worry') ? -8 : -2);
@@ -585,6 +599,7 @@ export function createZapiCharacter(spec = {}) {
       mood,
       mouthOpen,
       blink,
+      tears: Boolean(opts.tears),
       gazeX: opts.gazeX ?? 0,
       gazeY: opts.gazeY ?? 0,
     });
