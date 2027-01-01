@@ -51,6 +51,26 @@ export function makePatternTexture(type, baseHex, accentHex = '#facc15', repeat 
           ctx.fillStyle = accentHex;
         }
       }
+    } else if (type === 'checks') {
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 10;
+      for (let i = 0; i < w; i += 44) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+      }
+    } else if (type === 'dots') {
+      ctx.fillStyle = accentHex;
+      for (let y = 24; y < h; y += 48) {
+        for (let x = 24; x < w; x += 48) {
+          const ox = (y % 96 === 24) ? 0 : 24;
+          ctx.beginPath(); ctx.arc(x + ox, y, 7.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    } else if (type === 'stripes') {
+      ctx.fillStyle = accentHex;
+      for (let x = 0; x < w; x += 36) {
+        ctx.fillRect(x, 0, 14, h);
+      }
     } else if (type === 'bandhani' || type === 'dupatta') {
       ctx.fillStyle = accentHex;
       for (let y = 16; y < h; y += 40) {
@@ -495,6 +515,20 @@ export function createZapiCharacter(spec = {}) {
     }
   }
 
+  // Optional Round Glasses
+  if (spec.glasses) {
+    const gMat = toonMat('#18181b', { roughness: 0.25 });
+    for (const sd of [-1, 1]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.007, 10, 28), gMat);
+      rim.position.set(sd * 0.068, 0.010, 0.222);
+      rim.rotation.y = sd * 0.22;
+      headGroup.add(rim);
+    }
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, 0.008), gMat);
+    bridge.position.set(0, 0.015, 0.226);
+    headGroup.add(bridge);
+  }
+
   // Hair (or Helmet)
   if (spec.helmet) {
     const helmColor = typeof spec.helmet === 'string' ? spec.helmet : '#ef4444';
@@ -526,6 +560,25 @@ export function createZapiCharacter(spec = {}) {
       const bun = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.090, 24, 18), hairMat), 0.018);
       bun.position.set(0, 0.01, -0.248);
       headGroup.add(bun);
+    } else if (spec.hairStyle === 'front_braid') {
+      for (let i = 0; i < 5; i++) {
+        const seg = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.048 - i * 0.005, 16, 12), hairMat), 0.018);
+        seg.position.set(0.14 + i * 0.006, -0.06 - i * 0.078, 0.06 + i * 0.012);
+        headGroup.add(seg);
+        if (i === 1 || i === 3) {
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.008, 8, 16), toonMat('#facc15', { roughness: 0.3 }));
+          tie.rotation.x = Math.PI * 0.5;
+          tie.position.copy(seg.position);
+          headGroup.add(tie);
+        }
+      }
+    } else if (spec.hairStyle === 'spiky_kid') {
+      for (let i = -2; i <= 2; i++) {
+        const tuft = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 14), hairMat), 0.018);
+        tuft.position.set(i * 0.052, 0.24, 0.02 - Math.abs(i) * 0.015);
+        tuft.rotation.z = -i * 0.22;
+        headGroup.add(tuft);
+      }
     } else if (spec.hairStyle === 'curly') {
       const puffs = [[-0.16,0.14,0.02,0.076],[-0.07,0.20,0.04,0.080],[0.04,0.21,0.05,0.082],[0.15,0.15,0.02,0.076],[-0.20,0.06,-0.04,0.070],[0.20,0.06,-0.04,0.070]];
       for (const [px, py, pz, pr] of puffs) {
