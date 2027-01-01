@@ -251,12 +251,13 @@ After delivering the script, pause at **Director Checkpoint 2 (Multi-Voice Audio
 
 **Interactive Quality-Gate Rule:** By default, ALWAYS pause at each Director Checkpoint below and wait for the user's approval or tweak before moving to the next stage (unless the user explicitly types `auto-render` to skip gates).
 
-### Stage 0 — Automatic Environment Detection (Mobile vs. PC)
+### Stage 0 — Automatic Environment Detection (3-Tier: Blender EEVEE → Three.js WebGL → Pure-Python Mobile)
 Check once silently:
 1. Verify `ffmpeg`, `python3`, `numpy`, and `PIL` (`Pillow`) are available (`pip install --break-system-packages numpy pillow edge-tts` if missing).
-2. Auto-detect rendering backend:
-   - **If Chrome/Chromium + Node are available (PC/Mac):** Use the **Three.js WebGL + Headless Chrome** backend.
-   - **If Chrome is NOT available (Claude Mobile / Cloud Linux container):** Automatically switch to the **Pure-Python Mobile 3D Renderer** (`scripts/mobile_3d_renderer.py`) — zero Chrome, zero GPU, zero C compiler needed!
+2. Auto-detect the highest-quality rendering backend available on the user's device:
+   - **Tier 1 — Blender 5.x EEVEE Metal/GPU Cinema-3D (`engine/zapi_blender_eevee.py`) ★ PREFERRED on PC/Mac:** If `/Applications/Blender.app/Contents/MacOS/Blender` or `blender` is installed, use **`engine/zapi_blender_eevee.py`** (true hardware Subdivision Surface + Bevel Modifiers, Principled BSDF subsurface skin shading, real 3D recessed vertical-oval eyeballs & eyelids, GTAO ambient occlusion, real soft shadows, warm-key + cool-blue rim Pixar lighting, and parallel Pillow pixel-accurate broadcast HUD).
+   - **Tier 2 — Three.js WebGL + Headless Chrome (`engine/zapi_studio_3d.js`):** If Blender is not installed but Chrome/Chromium + Node are available, use `engine/zapi_studio_3d.js` with `createRoundedBox` beveled geometry and Pixar warm-key/cool-rim lighting.
+   - **Tier 3 — Pure-Python Mobile 3D Renderer (`scripts/mobile_3d_renderer.py`):** If neither Blender nor Chrome is available (Claude Mobile / Cloud Linux container), automatically switch to `scripts/mobile_3d_renderer.py` — zero Chrome, zero Blender, zero GPU needed!
 
 ### Checkpoint 2 — Audio Generation & Timing Lock (`voice.wav` + `voice_timeline.json`)
 - **Path A (Free Neural Multi-Voice — `edge-tts`):** Run `scripts/generate_voices.py --script W/script.json --out W/work/` to synthesize distinct voices per character in the chosen Video Language.
